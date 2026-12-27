@@ -11,9 +11,9 @@ export const falte = (s: string) =>
 
 export interface Filter {
   bezirk: number | null; tage: number; zeit: "morgens" | "nachmittags" | "abends" | null;
-  online: boolean | null; niveau: string | null; barrierefrei: boolean; bildungszeit: boolean; fastVoll: boolean;
+  online: boolean | null; niveau: string | null; barrierefrei: boolean; bildungszeit: boolean; fastVoll: boolean; themen: number[] | null;
 }
-export const LEER: Filter = { bezirk: null, tage: 0, zeit: null, online: null, niveau: null, barrierefrei: false, bildungszeit: false, fastVoll: false };
+export const LEER: Filter = { bezirk: null, tage: 0, zeit: null, online: null, niveau: null, barrierefrei: false, bildungszeit: false, fastVoll: false, themen: null };
 
 const TAGE: Record<string, number> = {
   montag: 1, montags: 1, monday: 1, lunes: 1, dienstag: 2, dienstags: 2, tuesday: 2, martes: 2, mittwoch: 4, mittwochs: 4, wednesday: 4, miercoles: 4,
@@ -109,7 +109,7 @@ function deute(t: string, index: Index): Begriff {
 const passtZeit = (k: Kurs, z: Filter["zeit"]) => k.von >= 0 && (z === "morgens" ? k.von < 720 : z === "nachmittags" ? k.von >= 720 && k.von < 1020 : k.von >= 1020);
 
 export function passt(k: Kurs, f: Filter): boolean {
-  return (f.bezirk === null || k.bezirk === f.bezirk) && (!f.tage || (k.tage & f.tage) !== 0 && (k.tage & ~f.tage) === 0) && (!f.zeit || passtZeit(k, f.zeit)) &&
+  return (!f.themen || f.themen.includes(k.thema)) && (f.bezirk === null || k.bezirk === f.bezirk) && (!f.tage || (k.tage & f.tage) !== 0 && (k.tage & ~f.tage) === 0) && (!f.zeit || passtZeit(k, f.zeit)) &&
     (f.online === null || k.online === f.online) && (!f.barrierefrei || k.barrierefrei) && (!f.bildungszeit || k.bildungszeit) &&
     (!f.fastVoll || (k.min > 1 && k.fehlt >= 1 && k.fehlt <= 3));
 }

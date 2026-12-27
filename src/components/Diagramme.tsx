@@ -1,13 +1,14 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode, useLayoutEffect } from "react";
 import { alsCsv } from "../lib/daten";
 import { useI18n } from "../i18n";
+import { TeilenKnopf } from "./Bausteine";
 
 /** Rahmen für jedes Diagramm: Aussage, Grafik, Hinweis, dazu immer Tabelle und CSV. */
-export function Figur({ titel, satz, hinweis, kopf, zeilen, datei, children, breit }: { titel: string; satz?: string; hinweis?: string; kopf: string[]; zeilen: (string | number)[][]; datei: string; children: ReactNode; breit?: boolean }) {
+export function Figur({ titel, satz, hinweis, kopf, zeilen, datei, children }: { titel: string; satz?: string; hinweis?: string; kopf: string[]; zeilen: (string | number)[][]; datei: string; children: ReactNode }) {
   const { t, zahl, zahl1 } = useI18n(), s = t.statistik;
   const zeige = (x: string | number) => (typeof x === "string" ? x : Number.isInteger(x) ? zahl(x) : zahl1(x));
   return (
-    <figure className={breit ? "figur breit" : "figur"}>
+    <figure className="figur">
       <figcaption><h2>{titel}</h2>{satz && <p>{satz}</p>}</figcaption>
       <div className="grafik">{children}</div>
       {hinweis && <p className="leise">{hinweis}</p>}
@@ -17,6 +18,7 @@ export function Figur({ titel, satz, hinweis, kopf, zeilen, datei, children, bre
             <tbody>{zeilen.map((z, j) => <tr key={j}>{z.map((x, m) => (m ? <td key={m} className={typeof x === "number" ? "zahl" : undefined}>{zeige(x)}</td> : <th key={m} scope="row">{zeige(x)}</th>))}</tr>)}</tbody></table></div>
         </details>
         <button className="textknopf" onClick={() => alsCsv(`fehlst-du-${datei}`, kopf, zeilen)}>{s.csv}</button>
+        <TeilenKnopf klasse="textknopf mit-icon" text={titel}>{t.teilen.senden}</TeilenKnopf>
       </div>
     </figure>
   );
@@ -26,8 +28,8 @@ function useBreite() {
   const ref = useRef<HTMLDivElement>(null), [b, setB] = useState(640);
   useLayoutEffect(() => {
     if (!ref.current) return;
-    setB(Math.max(260, ref.current.clientWidth));
-    const o = new ResizeObserver(([e]) => setB(Math.max(260, Math.round(e.contentRect.width))));
+    setB(Math.max(220, ref.current.clientWidth));
+    const o = new ResizeObserver(([e]) => setB(Math.max(220, Math.round(e.contentRect.width))));
     o.observe(ref.current); return () => o.disconnect();
   }, []);
   return [ref, b] as const;

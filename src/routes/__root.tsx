@@ -5,7 +5,7 @@ import css from "../styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
-    meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { name: "theme-color", content: "#c30f2a" }],
+    meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { name: "theme-color", content: "#faf8f5" }],
     links: [{ rel: "stylesheet", href: css }, { rel: "icon", href: "/icon.svg", type: "image/svg+xml" }],
   }),
   shellComponent: Dokument,

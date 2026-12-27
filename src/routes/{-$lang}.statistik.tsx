@@ -1,5 +1,5 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Laden, StandZeile, Wahl } from "../components/Bausteine";
 import { Doppelbalken, Figur, Legende, Linie, Saeulen } from "../components/Diagramme";
 import { BEZIRKE } from "../lib/bezirke";
@@ -9,9 +9,15 @@ import { kursLink, type Kurs } from "../lib/kurs";
 import { THEMEN } from "../lib/themen";
 import { seitentitel, useI18n } from "../i18n";
 
-export const Route = createFileRoute("/{-$lang}/statistik")({ head: ({ params }) => seitentitel(params.lang, "statistik"), component: Statistik });
+const FRAGEN = ["themen", "verteilung", "wochen", "zeiten", "vorlauf", "bezirke", "verlauf"] as const;
+type Frage = (typeof FRAGEN)[number];
 
-const ROT = "var(--s-rot)", HELL = "var(--s-rot-hell)", BLAU = "var(--s-blau)", GRAU = "var(--s-grau)";
+export const Route = createFileRoute("/{-$lang}/statistik")({
+  validateSearch: (s: Record<string, unknown>): { frage?: Frage } => ({ frage: FRAGEN.find((f) => f === s.frage) }),
+  head: ({ params }) => seitentitel(params.lang, "statistik"), component: Statistik,
+});
+
+const WARM = "var(--s-warm)", HELL = "var(--s-warm-hell)", KUEHL = "var(--s-kuehl)", GRAU = "var(--s-grau)";
 
 function Statistik() {
   const { t } = useI18n(), z = useKurse(), s = t.statistik;
@@ -24,26 +30,35 @@ function Statistik() {
 }
 
 function Auswertung({ d }: { d: Daten }) {
-  const i = useI18n(), { t } = i, s = t.statistik, v = useVerlauf();
+  const i = useI18n(), { t } = i, s = t.statistik, v = useVerlauf(), navigate = useNavigate({ from: Route.fullPath }), frage = Route.useSearch().frage ?? "themen";
   const [a, setA] = useState<Auswahl>({ tage: 45, bezirk: null, format: "alle" });
-  const ks = useMemo(() => waehle(d.kurse, d.heute, a), [d, a]);
+  const alle = useMemo(() => waehle(d.kurse, d.heute, { tage: 45, bezirk: null, format: "alle" }), [d]), ks = useMemo(() => waehle(d.kurse, d.heute, a), [d, a]);
+  const geh = (f: Frage) => navigate({ search: { frage: f }, replace: true, resetScroll: false });
+  // Auf dem Telefon die gewählte Frage in die Mitte der Leiste holen
+  useEffect(() => { const x = document.getElementById(`frage-${frage}`), l = x?.closest(".fragen"); if (x && l) l.scrollLeft = x.offsetLeft - (l.clientWidth - x.offsetWidth) / 2; }, [frage]);
+  const taste = (e: KeyboardEvent<HTMLDivElement>) => {
+    const r = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!r) return;
+    e.preventDefault(); const f = FRAGEN[(FRAGEN.indexOf(frage) + r + FRAGEN.length) % FRAGEN.length]; geh(f); document.getElementById(`frage-${f}`)?.focus();
+  };
   return (
     <>
-      <div className="filter statistik-filter">
-        <Wahl name={s.zeitraum} wert={a.tage} setze={(x) => setA({ ...a, tage: +x })} optionen={[21, 45, 90, 182].map((n) => [String(n), s.tage(n)])} />
-        <Wahl name={t.filter.bezirk} wert={a.bezirk ?? ""} setze={(x) => setA({ ...a, bezirk: x === "" ? null : +x })} optionen={[["", t.filter.alleBezirke], ...BEZIRKE.slice(0, 12).map((b, j) => [String(j), b.name] as [string, string])]} />
-        <Wahl name={t.filter.format} wert={a.format} setze={(x) => setA({ ...a, format: x as Auswahl["format"] })} optionen={[["alle", t.filter.alleFormate], ["ort", t.filter.ort], ["online", t.filter.online]]} />
-      </div>
-      <StandZeile stand={d.stand} alter={d.alter} />
-      {ks.length < 15 ? <p className="leer">{s.zuWenig}</p> : <>
-        <Wirkung ks={ks} />
-        <Kennzahlen ks={ks} />
-        <div className="figuren">
-          <Themen ks={ks} /><Verteilung ks={ks} /><Wochen ks={ks} d={d} /><Zeiten ks={ks} /><Vorlauf d={d} a={a} /><Bezirke d={d} a={a} />
+      <Kennzahlen ks={alle} />
+      <section className="antworten">
+        <h2>{s.fragenTitel}</h2>
+        <div className="fragen" role="tablist" aria-label={s.fragenTitel} onKeyDown={taste}>{FRAGEN.map((f) => <button key={f} id={`frage-${f}`} type="button" role="tab" className="chip" aria-selected={f === frage} aria-controls="antwort" tabIndex={f === frage ? 0 : -1} onClick={() => geh(f)}>{s.fragen[f]}</button>)}</div>
+        {frage !== "verlauf" && <div className="filter statistik-filter">
+          <Wahl name={s.zeitraum} wert={a.tage} setze={(x) => setA({ ...a, tage: +x })} optionen={[21, 45, 90, 182].map((n) => [String(n), s.tage(n)])} />
+          <Wahl name={t.filter.bezirk} wert={a.bezirk ?? ""} setze={(x) => setA({ ...a, bezirk: x === "" ? null : +x })} optionen={[["", t.filter.alleBezirke], ...BEZIRKE.slice(0, 12).map((b, j) => [String(j), b.name] as [string, string])]} />
+          <Wahl name={t.filter.format} wert={a.format} setze={(x) => setA({ ...a, format: x as Auswahl["format"] })} optionen={[["alle", t.filter.alleFormate], ["ort", t.filter.ort], ["online", t.filter.online]]} />
+        </div>}
+        <div id="antwort" role="tabpanel" aria-labelledby={`frage-${frage}`}>
+          {frage === "verlauf" ? (v.lage === "da" ? <Kohorte v={v.daten} /> : <Laden z={v} />) : ks.length < 15 ? <p className="leer">{s.zuWenig}</p>
+            : frage === "themen" ? <Themen ks={ks} /> : frage === "verteilung" ? <Verteilung ks={ks} /> : frage === "wochen" ? <Wochen ks={ks} d={d} /> : frage === "zeiten" ? <Zeiten ks={ks} /> : frage === "vorlauf" ? <Vorlauf d={d} a={a} /> : <Bezirke d={d} a={a} />}
         </div>
-        <p><button className="knopf hell" onClick={() => kurseCsv(ks)}>{s.alsCsvKurse}</button></p>
-      </>}
-      {v.lage === "da" && <Kohorte v={v.daten} />}
+      </section>
+      <Wirkung ks={alle} />
+      <p className="csv-alle"><button className="textknopf" onClick={() => kurseCsv(ks)}>{s.alsCsvKurse}</button></p>
+      <StandZeile stand={d.stand} alter={d.alter} />
     </>
   );
 }
@@ -69,9 +84,8 @@ function Wirkung({ ks }: { ks: Kurs[] }) {
 }
 
 function Kennzahlen({ ks }: { ks: Kurs[] }) {
-  const { t, zahl, prozent } = useI18n(), s = t.statistik.kz, k = kennzahlen(ks);
-  const x: [string, string, string?][] = [[zahl(k.kurse), s.kurse], [zahl(k.unter), s.unter, prozent(k.unter / k.kurse)], [zahl(k.eine), s.eine], [zahl(k.wartende), s.wartende], [zahl(k.voll), s.voll, prozent(k.voll / k.kurse)]];
-  return <ul className="kennzahlen">{x.map(([n, name, p]) => <li key={name}><strong>{n}</strong>{p && <em>{p}</em>}<span>{name}</span></li>)}</ul>;
+  const { t, zahl } = useI18n(), s = t.statistik.kz, k = kennzahlen(ks);
+  return <ul className="kennzahlen">{[[k.eine, s.eine], [k.wartende, s.wartende], [k.voll, s.voll], [k.kurse, s.kurse]].map(([n, name]) => <li key={name}><strong>{zahl(n as number)}</strong>{name}</li>)}</ul>;
 }
 
 function Themen({ ks }: { ks: Kurs[] }) {
@@ -79,8 +93,8 @@ function Themen({ ks }: { ks: Kurs[] }) {
   if (x.length < 2) return null;
   const voll = [...x].sort((a, b) => b.voll - a.voll)[0], leer = [...x].sort((a, b) => b.unter - a.unter)[0];
   return (
-    <Figur breit titel={s.titel} satz={s.satz(name(voll.thema), prozent(voll.voll), name(leer.thema), prozent(leer.unter))} hinweis={s.hinweis} datei="themen" kopf={[s.thema, s.kurse, `${s.unter} (%)`, `${s.voll} (%)`]} zeilen={x.map((z) => [name(z.thema), z.kurse, Math.round(z.unter * 1000) / 10, Math.round(z.voll * 1000) / 10])}>
-      <Doppelbalken gespiegelt serien={[{ name: s.unter, farbe: ROT }, { name: s.voll, farbe: BLAU }]} format={[prozent, prozent]} zeilen={x.map((z) => ({ name: name(z.thema), a: z.unter, b: z.voll, info: `${name(z.thema)}: ${z.kurse} ${s.kurse}` }))} />
+    <Figur titel={s.titel} satz={s.satz(name(voll.thema), prozent(voll.voll), name(leer.thema), prozent(leer.unter))} hinweis={s.hinweis} datei="themen" kopf={[s.thema, s.kurse, `${s.unter} (%)`, `${s.voll} (%)`]} zeilen={x.map((z) => [name(z.thema), z.kurse, Math.round(z.unter * 1000) / 10, Math.round(z.voll * 1000) / 10])}>
+      <Doppelbalken gespiegelt serien={[{ name: s.unter, farbe: WARM }, { name: s.voll, farbe: KUEHL }]} format={[prozent, prozent]} zeilen={x.map((z) => ({ name: name(z.thema), a: z.unter, b: z.voll, info: `${name(z.thema)}: ${z.kurse} ${s.kurse}` }))} />
     </Figur>
   );
 }
@@ -91,7 +105,7 @@ function Verteilung({ ks }: { ks: Kurs[] }) {
   const name = (n: number) => (n === 10 ? s.mehr : String(n));
   return (
     <Figur titel={s.titel} satz={s.satz(zahl(drei), zahl(alle))} datei="es-fehlen" kopf={[s.x, s.y]} zeilen={x.map((z) => [name(z.fehlt), z.kurse])}>
-      <Saeulen name={s.titel} xName={s.x} serien={[{ name: s.y, farbe: ROT }]} farbeVon={(i) => (i < 3 ? ROT : GRAU)} beschriftet={(i) => i < 3} daten={x.map((z) => ({ kurz: name(z.fehlt), lang: z.fehlt === 10 ? `${s.x}: ${s.mehr}` : t.lage.fehlt(z.fehlt), werte: [z.kurse] }))} />
+      <Saeulen name={s.titel} xName={s.x} serien={[{ name: s.y, farbe: WARM }]} farbeVon={(i) => (i < 3 ? WARM : GRAU)} beschriftet={(i) => i < 3} daten={x.map((z) => ({ kurz: name(z.fehlt), lang: z.fehlt === 10 ? `${s.x}: ${s.mehr}` : t.lage.fehlt(z.fehlt), werte: [z.kurse] }))} />
     </Figur>
   );
 }
@@ -99,7 +113,7 @@ function Verteilung({ ks }: { ks: Kurs[] }) {
 function Wochen({ ks, d }: { ks: Kurs[]; d: Daten }) {
   const { t, datum, datumKurz, zahl } = useI18n(), s = t.statistik.s, x = jeWoche(ks, d.heute), top = [...x].sort((a, b) => b.knapp + b.weit - a.knapp - a.weit)[0];
   if (!top) return null;
-  const serien = [{ name: s.knapp, farbe: ROT }, { name: s.weit, farbe: HELL }, { name: s.steht, farbe: GRAU }];
+  const serien = [{ name: s.knapp, farbe: WARM }, { name: s.weit, farbe: HELL }, { name: s.steht, farbe: GRAU }];
   return (
     <Figur titel={s.titel} satz={s.satz(datum(top.montag), zahl(top.knapp + top.weit))} datei="wochen" kopf={[s.woche, s.knapp, s.weit, s.steht]} zeilen={x.map((z) => [z.montag, z.knapp, z.weit, z.steht])}>
       <Legende teile={serien.map((y) => [y.farbe, y.name])} />
@@ -108,7 +122,7 @@ function Wochen({ ks, d }: { ks: Kurs[]; d: Daten }) {
   );
 }
 
-const STUFEN = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#1b64be", "#0e3d7e"];
+const STUFEN = ["#d5efeb", "#a6dcd5", "#6ec3ba", "#36a59b", "#0b7a72", "#08504b"];
 function Zeiten({ ks }: { ks: Kurs[] }) {
   const { t, prozent, wochentag, zahl } = useI18n(), s = t.statistik.h, x = jeZeit(ks), alle = x.flatMap((r, i) => r.map((c, j) => ({ ...c, i, j }))).filter((c) => c.kurse >= 15), top = [...alle].sort((a, b) => b.belegung - a.belegung)[0];
   if (!top) return null;
@@ -117,7 +131,7 @@ function Zeiten({ ks }: { ks: Kurs[] }) {
     <Figur titel={s.titel} satz={s.satz(wochentag(top.j, "long"), s.zeiten[top.i], prozent(top.belegung))} hinweis={s.hinweis} datei="wochentag-uhrzeit" kopf={["", ...[0, 1, 2, 3, 4, 5, 6].map((j) => wochentag(j))]} zeilen={x.map((r, i) => [s.zeiten[i], ...r.map((c) => (c.kurse >= 15 ? prozent(c.belegung) : "–"))])}>
       <table className="waerme"><thead><tr><td />{[0, 1, 2, 3, 4, 5, 6].map((j) => <th key={j} scope="col">{wochentag(j)}</th>)}</tr></thead>
         <tbody>{x.map((r, i) => <tr key={i}><th scope="row">{s.zeiten[i]}</th>{r.map((c, j) => c.kurse >= 15
-          ? <td key={j} title={`${wochentag(j, "long")}, ${s.zeiten[i]}: ${s.kurse(zahl(c.kurse))}`} style={{ background: STUFEN[stufe(c.belegung)], color: stufe(c.belegung) >= 4 ? "#fff" : "#0b0b0b" }}>{prozent(c.belegung)}</td>
+          ? <td key={j} title={`${wochentag(j, "long")}, ${s.zeiten[i]}: ${s.kurse(zahl(c.kurse))}`} style={{ background: STUFEN[stufe(c.belegung)], color: stufe(c.belegung) >= 4 ? "#fff" : "#10201f" }}>{Math.round(c.belegung * 100)}<span className="einheit"> %</span></td>
           : <td key={j} className="ohne"><span className="nur-vorlesen">{s.wenig}</span></td>)}</tr>)}</tbody></table>
       <p className="skala" aria-hidden="true">{s.legende}: {prozent(min)} {STUFEN.map((f) => <i key={f} style={{ background: f }} />)} {prozent(max)}</p>
     </Figur>
@@ -130,7 +144,7 @@ function Vorlauf({ d, a }: { d: Daten; a: Auswahl }) {
   const nah = (w: number) => x.reduce((m, p) => (Math.abs(p.wochen - w) < Math.abs(m.wochen - w) ? p : m)), zwei = nah(2), zehn = nah(10), passt = zwei.wochen === 2 && zehn.wochen === 10;
   return (
     <Figur titel={s.titel} satz={passt ? s.satz(prozent(zwei.belegung), prozent(zehn.belegung)) : undefined} hinweis={s.hinweis} datei="vorlauf" kopf={[s.x, t.statistik.t.kurse, `${s.y} (%)`]} zeilen={x.map((p) => [p.wochen, p.kurse, Math.round(p.belegung * 1000) / 10])}>
-      <Linie name={s.titel} xName={s.x} farbe={BLAU} punkte={x.map((p) => ({ x: p.wochen, y: p.belegung }))} spitze={(i) => ({ titel: s.woche(x[i].wochen), werte: [{ wert: prozent(x[i].belegung), name: s.y }, { wert: zahl(x[i].kurse), name: t.statistik.t.kurse }] })} />
+      <Linie name={s.titel} xName={s.x} farbe={KUEHL} punkte={x.map((p) => ({ x: p.wochen, y: p.belegung }))} spitze={(i) => ({ titel: s.woche(x[i].wochen), werte: [{ wert: prozent(x[i].belegung), name: s.y }, { wert: zahl(x[i].kurse), name: t.statistik.t.kurse }] })} />
     </Figur>
   );
 }
@@ -140,8 +154,8 @@ function Bezirke({ d, a }: { d: Daten; a: Auswahl }) {
   if (x.length < 2) return null;
   const n = (j: number) => BEZIRKE[j].name, letzte = x.at(-1)!;
   return (
-    <Figur breit titel={s.titel} satz={s.satz(n(x[0].bezirk), zahl1(x[0].je10000), n(letzte.bezirk), zahl1(letzte.je10000))} hinweis={s.hinweis} datei="bezirke" kopf={[t.filter.bezirk, t.statistik.t.kurse, s.dichte, `${s.unter} (%)`, s.eineSpalte]} zeilen={x.map((z) => [n(z.bezirk), z.kurse, Math.round(z.je10000 * 10) / 10, Math.round(z.anteil * 1000) / 10, z.eine])}>
-      <Doppelbalken serien={[{ name: s.dichte, farbe: BLAU }, { name: s.unter, farbe: ROT }]} format={[zahl1, prozent]} hervor={a.bezirk === null ? undefined : x.findIndex((z) => z.bezirk === a.bezirk)} zeilen={x.map((z) => ({ name: n(z.bezirk), a: z.je10000, b: z.anteil, info: `${n(z.bezirk)}: ${z.kurse} ${t.statistik.t.kurse}` }))} />
+    <Figur titel={s.titel} satz={s.satz(n(x[0].bezirk), zahl1(x[0].je10000), n(letzte.bezirk), zahl1(letzte.je10000))} hinweis={s.hinweis} datei="bezirke" kopf={[t.filter.bezirk, t.statistik.t.kurse, s.dichte, `${s.unter} (%)`, s.eineSpalte]} zeilen={x.map((z) => [n(z.bezirk), z.kurse, Math.round(z.je10000 * 10) / 10, Math.round(z.anteil * 1000) / 10, z.eine])}>
+      <Doppelbalken serien={[{ name: s.dichte, farbe: KUEHL }, { name: s.unter, farbe: WARM }]} format={[zahl1, prozent]} hervor={a.bezirk === null ? undefined : x.findIndex((z) => z.bezirk === a.bezirk)} zeilen={x.map((z) => ({ name: n(z.bezirk), a: z.je10000, b: z.anteil, info: `${n(z.bezirk)}: ${z.kurse} ${t.statistik.t.kurse}` }))} />
     </Figur>
   );
 }
@@ -150,12 +164,12 @@ function Kohorte({ v }: { v: Verlauf }) {
   const { t, lang, zahl, prozent, datumVoll, datum } = useI18n(), s = t.statistik.k, n = v.gruppen.reduce((a, g) => a + g.n, 0), e = v.gruppen.reduce((a, g) => a + g.erreicht, 0);
   if (!n) return null;
   return (
-    <section className="kohorte">
-      <Figur breit titel={s.titel} satz={s.satz(zahl(n), zahl(e), datumVoll(v.seit))} hinweis={`${s.fest} ${s.hinweis(v.staende.length, v.schwerpunkt.anteil > 0.4 ? BEZIRKE[v.schwerpunkt.bezirk].name : "", prozent(v.schwerpunkt.anteil))}`} datei="verlauf" kopf={[s.gruppe, s.beobachtet, s.erreicht, s.weg]} zeilen={v.gruppen.map((g) => [s.personen(g.id.replace("-", "–")), g.n, g.erreicht, g.weg])}>
+    <>
+      <Figur titel={s.titel} satz={s.satz(zahl(n), zahl(e), datumVoll(v.seit))} hinweis={`${s.fest} ${s.hinweis(v.staende.length, v.schwerpunkt.anteil > 0.4 ? BEZIRKE[v.schwerpunkt.bezirk].name : "", prozent(v.schwerpunkt.anteil))}`} datei="verlauf" kopf={[s.gruppe, s.beobachtet, s.erreicht, s.weg]} zeilen={v.gruppen.map((g) => [s.personen(g.id.replace("-", "–")), g.n, g.erreicht, g.weg])}>
         <p className="messer-kopf leise" aria-hidden="true"><span>{s.gruppe}</span><span>{s.erreicht}</span></p>
         <div className="messer">{v.gruppen.map((g) => <div key={g.id}><span>{s.personen(g.id.replace("-", "–"))}</span><div className="spur"><i style={{ width: `${g.n ? (g.erreicht / g.n) * 100 : 0}%` }} /></div><span><strong>{g.erreicht} / {g.n}</strong>{g.n >= 20 && <> ({prozent(g.erreicht / g.n)})</>}</span></div>)}</div>
       </Figur>
       {v.erreicht.length > 0 && <details className="erfolge"><summary>{s.liste}</summary><ul>{v.erreicht.slice(0, 12).map((x) => <li key={x.id}><Link to="/{-$lang}/kurs/$id" params={{ lang, id: x.id }} lang="de">{x.name}</Link> <span className="leise">{BEZIRKE[x.bezirk].name}, {t.kurs.ab} {datum(x.beginn)}</span></li>)}</ul></details>}
-    </section>
+    </>
   );
 }

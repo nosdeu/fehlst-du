@@ -1,11 +1,11 @@
 # Fehlst du?
 
-**Welchem Berliner Volkshochschulkurs fehlt nur noch eine Person?**
+**Mit dir klappt’s: Kurse an Berlins Volkshochschulen, denen nur noch wenige Anmeldungen genügen.**
 
-Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst können sie ausfallen. „Fehlst du?“ zeigt mit offenen Daten, wo nur noch wenige Menschen fehlen, und hilft, sie zu finden. Die Seite gibt es auf Deutsch, Englisch und Spanisch.
+Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst können sie ausfallen. „Fehlst du?“ zeigt mit offenen Daten, welche Kurse fast geschafft sind, und macht es leicht, mitzumachen oder jemanden mitzubringen. Die Seite gibt es auf Deutsch, Englisch und Spanisch.
 
 - **Suchen:** verzeiht Tippfehler, kennt Synonyme, versteht Niveau, Bezirk, Tag und Uhrzeit („Joga abends Pankow“)
-- **Weitersagen:** Text, Bild oder Aushang mit Abreißzetteln, mit Countdown bis zur Entscheidung
+- **Weitersagen:** per WhatsApp, Text, Bild oder Aushang mit QR-Code, geteilte Links zeigen gleich den Kurs
 - **Ausweichen:** Ist ein Kurs voll, erscheinen ähnliche Kurse mit freien Plätzen
 - **Verstehen:** Statistik zu Themen, Wochen, Uhrzeiten und Bezirken, jede Grafik auch als Tabelle und CSV
 
@@ -103,6 +103,8 @@ Claude (Anthropic) hat bei Recherche, Programmierung, Texten und Übersetzung ge
 
 - Code: [MIT](LICENSE)
 - Texte, Grafiken und aufbereitete Daten: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), „Fehlst du? / nosDeu“. Für die Ausgangsdaten gelten die Lizenzen oben.
-- Schrift: Atkinson Hyperlegible Next, [SIL Open Font License 1.1](https://openfontlicense.org)
+- Schriften: Atkinson Hyperlegible Next und Space Grotesk, [SIL Open Font License 1.1](https://openfontlicense.org)
+- Symbole: [Phosphor Icons](https://phosphoricons.com), MIT
+- Gesichter: selbst gezeichnet, sie zeigen keine echten Teilnehmenden
 
 Gebaut von [nosDeu](https://nosdeu.com).

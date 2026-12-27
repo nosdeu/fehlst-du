@@ -51,6 +51,15 @@ export function kurslisteAus(roh) {
   return l;
 }
 
+/** Erhöhen, wenn sich die Aufbereitung ändert. Dann wird auch eine unveränderte Quelldatei neu verarbeitet. */
+export const VERSION = 2;
+
+/**
+ * An wie vielen Tagen der Kurs stattfindet. Das Feld „anzahl_termine“ taugt dafür nicht: Es enthält fast immer
+ * Unterrichtseinheiten von 45 Minuten. Fehlt die Terminliste und dauert der Kurs länger als einen Tag, bleibt es bei 0 = unbekannt.
+ */
+export const anzahlTage = (termine, beginn, ende) => new Set(termine.map((t) => t?.beginn_datum).filter(Boolean)).size || (beginn === ende ? 1 : 0);
+
 /** Baut die kompakte Datei kurse.json aus der Originaldatei. `bzIds`: anerkannte Bildungszeit-Angebote. */
 export function baueKurse(roh, stand, bzIds = new Set()) {
   const tag = stand.slice(0, 10);
@@ -98,12 +107,12 @@ export function baueKurse(roh, stand, bzIds = new Set()) {
       String(v.guid), text(v.nummer), name, unter, bezirk, text(v.dvv_kategorie), text(v.veranstaltungsart) || "Kurs",
       online ? 1 : 0, a && adressen.every((x) => x?.behindertenzugang === "true") ? 1 : 0,
       bzIds.has(String(v.guid)) || v.veranstaltungsart === "Bildungsurlaub" || schlagworte.some((t) => t === "Bildungszeit" || t === "besonderheit_bildungszeit") ? 1 : 0,
-      min, max, frei, beginn, text(v.ende_datum), zahl(v.anzahl_termine) || termine.length, tage, haeufigster(von), haeufigster(bis), minuten,
+      min, max, frei, beginn, text(v.ende_datum), anzahlTage(termine, beginn, text(v.ende_datum)), tage, haeufigster(von), haeufigster(bis), minuten,
       ort, eigene.map((t) => merke(tags, tagIndex, t, t)), Number.isFinite(betrag) ? betrag : 0, erm ? +`${erm[1]}.${erm[2]}` : null,
     ]);
   }
   kurse.sort((x, y) => (x[13] < y[13] ? -1 : x[13] > y[13] ? 1 : x[0] < y[0] ? -1 : 1));
-  return { datei: { version: 1, stand, felder: FELDER, orte, tags, kurse }, bericht };
+  return { datei: { version: VERSION, stand, felder: FELDER, orte, tags, kurse }, bericht };
 }
 
 /**

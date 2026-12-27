@@ -4,11 +4,11 @@
 //   node scripts/daten.mjs --ziel ../zweig --zustand ../zweig   andere Verzeichnisse
 //   node scripts/daten.mjs --datei Kurse.json --stand 2026-12-21T05:16:52Z   lokale Datei
 //
-// Hat sich die Quelle nicht geändert (ETag), endet das Skript nach einer einzigen kleinen Anfrage.
+// Hat sich weder die Quelle (ETag) noch die Aufbereitung (VERSION) geändert, endet das Skript nach einer einzigen kleinen Anfrage.
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { baueKurse, beobachte, pruefe, verlauf } from "./aufbereiten.mjs";
+import { VERSION, baueKurse, beobachte, pruefe, verlauf } from "./aufbereiten.mjs";
 
 const QUELLE = "https://www.vhsit.berlin.de/VHSKURSE/OpenData/Kurse.json";
 const BILDUNGSZEIT = "https://www.berlin.de/sen/arbeit/weiterbildung/bildungszeit/suche/index.php/index/all.json?q=";
@@ -41,7 +41,7 @@ if (o.datei) {
   roh = JSON.parse((await readFile(o.datei, "utf8")).replace(/^\uFEFF/, ""));
   stand = new Date(o.stand).toISOString();
 } else {
-  const r = await hole(QUELLE, status?.etag ? { "If-None-Match": status.etag } : {});
+  const r = await hole(QUELLE, status?.etag && status.version === VERSION ? { "If-None-Match": status.etag } : {});
   if (r.status === 304) { console.log(`Unverändert seit ${status.stand}. Nichts zu tun.`); process.exit(0); }
   etag = r.headers.get("etag");
   stand = new Date(r.headers.get("last-modified") ?? Date.now()).toISOString();
@@ -66,5 +66,5 @@ const beob = beobachte(await lies(MERKER), datei);
 await schreib(MERKER, beob);
 await schreib(pfad("verlauf.json"), verlauf(await lies(pfad("verlauf.json")), beob, datei));
 await schreib(pfad("kurse.json"), datei);
-await schreib(pfad("status.json"), { version: 1, stand, etag, geholt: new Date().toISOString(), quelle: QUELLE, bildungszeit: bzStand, anerkannt: bzIds.size, ...bericht, kommend: datei.kurse.length });
+await schreib(pfad("status.json"), { version: VERSION, stand, etag, geholt: new Date().toISOString(), quelle: QUELLE, bildungszeit: bzStand, anerkannt: bzIds.size, ...bericht, kommend: datei.kurse.length });
 console.log(`Stand ${stand}: ${datei.kurse.length} kommende Kurse.`, bericht);

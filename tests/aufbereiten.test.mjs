@@ -1,20 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { baueKurse, beobachte, istOnline, kurslisteAus, ohneKontakt, ohneNamen, pruefe, verlauf } from "../scripts/aufbereiten.mjs";
+import { anzahlTage, baueKurse, beobachte, istOnline, kurslisteAus, ohneKontakt, ohneNamen, pruefe, verlauf } from "../scripts/aufbereiten.mjs";
 
 const STAND = "2027-01-04T05:00:00.000Z";
 // Erfundene Kurse und Personen im Aufbau der Originaldatei.
 const kurs = (o = {}) => ({
   guid: "1", nummer: "Pa1", name: "Yoga am Abend", untertitel: null, bezirk: "Pankow", dvv_kategorie: { "@version": "2.0", "#text": "3.01" }, veranstaltungsart: "Kurs",
-  minimale_teilnehmerzahl: "8", maximale_teilnehmerzahl: "12", aktuelle_teilnehmerzahl: "5", anzahl_termine: "2", beginn_datum: "2027-02-01", ende_datum: "2027-02-08", schlagwort: ["Yoga"],
+  minimale_teilnehmerzahl: "8", maximale_teilnehmerzahl: "12", aktuelle_teilnehmerzahl: "5", anzahl_termine: "4", beginn_datum: "2027-02-01", ende_datum: "2027-02-08", schlagwort: ["Yoga"],
   dozent: { vorname: "Erika", name: "Muster" }, preis: { betrag: "40.00", zusatz: "ermäßigt 25,50 €" },
-  ortetermine: { adresse: { lehrstaette: "VHS", plz: "10405", strasse: "Beispielweg 1", breitengrad: "52.53", laengengrad: "13.42", behindertenzugang: "true" }, termin: [{ wochentag: "Montag", beginn_uhrzeit: "18:00", ende_uhrzeit: "19:30" }, { wochentag: "Montag", beginn_uhrzeit: "18:00", ende_uhrzeit: "19:30" }] }, ...o });
+  ortetermine: { adresse: { lehrstaette: "VHS", plz: "10405", strasse: "Beispielweg 1", breitengrad: "52.53", laengengrad: "13.42", behindertenzugang: "true" }, termin: [{ wochentag: "Montag", beginn_datum: "2027-02-01", beginn_uhrzeit: "18:00", ende_uhrzeit: "19:30" }, { wochentag: "Montag", beginn_datum: "2027-02-08", beginn_uhrzeit: "18:00", ende_uhrzeit: "19:30" }] }, ...o });
 const roh = (...k) => ({ veranstaltungen: { veranstaltung: k } });
 
 test("aktuelle_teilnehmerzahl wird als freie Plätze übernommen", () => {
   const z = baueKurse(roh(kurs()), STAND).datei.kurse[0];
   assert.deepEqual([z[10], z[11], z[12]], [8, 12, 5]); // 12 − 5 = 7 angemeldet, eine Person fehlt
   assert.equal(z[19], 180); assert.equal(z[16], 1); assert.deepEqual([z[17], z[18]], [1080, 1170]); assert.equal(z[23], 25.5);
+});
+test("Termine sind Kurstage, nicht die Unterrichtseinheiten aus anzahl_termine", () => {
+  assert.equal(baueKurse(roh(kurs()), STAND).datei.kurse[0][15], 2);
+  const tag = (d) => ({ beginn_datum: d });
+  assert.equal(anzahlTage([tag("2027-02-01"), tag("2027-02-01")], "2027-02-01", "2027-02-01"), 1);
+  assert.equal(anzahlTage([], "2027-02-01", "2027-02-01"), 1); assert.equal(anzahlTage([], "2027-02-01", "2027-03-01"), 0);
 });
 test("Vergangenes, Einzelangebote und Unbrauchbares fallen heraus und werden gezählt", () => {
   const { datei, bericht } = baueKurse(roh(kurs(), kurs({ guid: "2", beginn_datum: "2027-01-04" }), kurs({ guid: "3", maximale_teilnehmerzahl: "1" }), kurs({ guid: "4", bezirk: "Potsdam" }), kurs({ guid: "5", aktuelle_teilnehmerzahl: "unbekannt" })), STAND);

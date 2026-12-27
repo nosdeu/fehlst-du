@@ -29,7 +29,9 @@ export interface Kurs {
   voll: boolean;
   /** Integrations-, Berufssprach- und ähnliche Kurse kann man nicht einfach buchen. */
   berechtigung: boolean;
-  beginn: string; ende: string; termine: number;
+  beginn: string; ende: string;
+  /** Tage, an denen der Kurs stattfindet; 0 = unbekannt */
+  termine: number;
   /** Bitmaske, Montag = 1, Dienstag = 2, … Sonntag = 64 */
   tage: number;
   /** Minuten seit Mitternacht, -1 = unbekannt */
@@ -49,7 +51,7 @@ export function entpacke(d: KurseDatei, thema: ThemaVon): Kurs[] {
     return {
       id, nr, name, unter, bezirk, thema: thema(kat), art, online: !!online, barrierefrei: !!barr, bildungszeit: !!bz,
       min, max, frei, angemeldet, fehlt: Math.max(0, min - angemeldet), voll: frei <= 0, berechtigung: kat === "4.04" && BERECHTIGUNG.test(`${name} ${unter}`),
-      beginn, ende, termine, tage, von, bis, minuten, ort: ort < 0 ? null : d.orte[ort], tags: tags.map((t) => d.tags[t]), preis, ermaessigt: erm,
+      beginn, ende, termine: d.version >= 2 ? termine : 0, tage, von, bis, minuten, ort: ort < 0 ? null : d.orte[ort], tags: tags.map((t) => d.tags[t]), preis, ermaessigt: erm,
     };
   });
 }

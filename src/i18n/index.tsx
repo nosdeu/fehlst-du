@@ -30,15 +30,18 @@ function formate(sprache: Sprache) {
     euro: (x: number) => (Number.isInteger(x) ? euroGanz : euro).format(x),
     datum: (iso: string) => lang.format(d(iso)), datumVoll: (iso: string) => voll.format(d(iso)), datumTag: (iso: string) => mitTag.format(d(iso)), datumKurz: (iso: string) => kurz.format(d(iso)),
     wochentag, uhr: (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`,
-    tage: (maske: number) => (maske === 31 ? `${wochentag(0)}–${wochentag(4)}` : [0, 1, 2, 3, 4, 5, 6].filter((i) => maske & (1 << i)).map((i) => wochentag(i)).join(", ")),
+    /** Ab drei Tagen am Stück als Spanne: „Mo–Do“ statt „Mo, Di, Mi, Do“. */
+    tage: (maske: number) => { const x = [0, 1, 2, 3, 4, 5, 6].filter((i) => maske & (1 << i)), n = x.length; return n > 2 && x[n - 1] - x[0] === n - 1 ? `${wochentag(x[0])}–${wochentag(x[n - 1])}` : x.map((i) => wochentag(i)).join(", "); },
   };
 }
 export type Formate = ReturnType<typeof formate>;
 export interface I18n extends Formate { t: Texte; sprache: Sprache; lang: "en" | "es" | undefined }
 
+export const i18nFuer = (sprache: Sprache): I18n => ({ t: TEXTE[sprache], sprache, lang: langTeil(sprache) as I18n["lang"], ...formate(sprache) });
+
 const Kontext = createContext<I18n | null>(null);
 export function SprachRahmen({ sprache, children }: { sprache: Sprache; children: ReactNode }) {
-  const wert = useMemo<I18n>(() => ({ t: TEXTE[sprache], sprache, lang: langTeil(sprache) as I18n["lang"], ...formate(sprache) }), [sprache]);
+  const wert = useMemo(() => i18nFuer(sprache), [sprache]);
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;
 }
 export function useI18n(): I18n {
