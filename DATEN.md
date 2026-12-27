@@ -1,11 +1,11 @@
 # Aufbau der Daten
 
-Drei JSON-Dateien, UTF-8, frei nutzbar unter CC BY 4.0. Nennung: „Servicezentrum der Berliner Volkshochschulen, aufbereitet von Fehlst du? / nosDeu“.
+JSON-Dateien, UTF-8, frei nutzbar unter CC BY 4.0. Aktuelle Fassung: `version` 3. Nennung: „Servicezentrum der Berliner Volkshochschulen, aufbereitet von Fehlst du? / nosDeu“.
 
 ## kurse.json
 
 ```
-{ version, stand, felder, orte, tags, kurse }
+{ version, stand, felder, orte, tags, kontakt, kurse }
 ```
 
 `stand` ist der Zeitpunkt, zu dem die Volkshochschulen ihre Datei zuletzt geändert haben. `kurse` ist eine Liste von Zeilen. Die Spalten stehen in `felder`:
@@ -34,17 +34,29 @@ Drei JSON-Dateien, UTF-8, frei nutzbar unter CC BY 4.0. Nennung: „Servicezentr
 
 `orte`: `[Name, Straße, PLZ, Breite, Länge]`
 
+`kontakt`: je Bezirk (Reihenfolge wie `bezirk`) die allgemeine Adresse der Volkshochschule, `[E-Mail, Telefon, Website]`. Persönliche Adressen von Lehrenden sind nicht enthalten.
+
 **Rechenweg:** angemeldet = `max − frei`. Es fehlen = `min − angemeldet`, mindestens 0.
 
 **Nicht enthalten:** vergangene Kurse, Einzelangebote (`max` ≤ 1) und Einträge ohne lesbare Zahlen, Datum oder Bezirk. Wie viele das waren, steht in `status.json`.
+
+## texte-00.json bis texte-99.json
+
+```
+{ version, stand, texte: { id: [Beschreibung, Hinweise, Zielgruppe] } }
+```
+
+Die Beschreibungen der Volkshochschulen im Wortlaut, ohne HTML. Welche Datei einen Kurs enthält, sagen die letzten beiden Ziffern seiner `id`. Sätze mit Namen von Lehrenden, persönliche E-Mail-Adressen und Telefonnummern entfernt [`scripts/texte.mjs`](scripts/texte.mjs). Das klappt nicht in jedem Fall: Bei der Prüfung am 27. Dezember 2026 blieben in allen Texten zusammen 19 Nachnamen und 6 Vornamen stehen.
+
+Diese Dateien liegen nur im Zweig `daten`, nicht in `public/daten`. Sind sie nicht erreichbar, zeigt die Kursseite alles außer der Beschreibung.
 
 ## verlauf.json
 
 | Feld | Bedeutung |
 |---|---|
 | `seit` | Tag der ersten Beobachtung |
-| `staende` | Je Datenstand: Kurse insgesamt, Kurse in den nächsten 45 Tagen, davon unter der Mindestzahl, davon mit genau einer fehlenden Person |
-| `gruppen` | Nach anfangs fehlenden Personen: beobachtet (`n`), Mindestzahl erreicht (`erreicht`), nicht mehr in den Daten (`weg`) |
+| `staende` | Je Datenstand: Kurse insgesamt, Kurse in den nächsten 45 Tagen, davon unter der Mindestzahl, davon mit genau einer nötigen Anmeldung |
+| `gruppen` | Nach anfangs nötigen Anmeldungen: beobachtet (`n`), Mindestzahl erreicht (`erreicht`), nicht mehr in den Daten (`weg`) |
 | `schwerpunkt` | Bezirk mit den meisten beobachteten Kursen und sein Anteil |
 | `erreicht` | Kurse, die ihre Mindestzahl erreicht haben (höchstens 40) |
 

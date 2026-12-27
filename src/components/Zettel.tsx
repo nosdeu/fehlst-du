@@ -3,8 +3,9 @@ import { useMemo } from "react";
 import type { Motiv } from "../lib/gruppen";
 import { mitMindestzahl, schoen, type Kurs } from "../lib/kurs";
 import { useI18n } from "../i18n";
-import { Kachel, Runde } from "./Bausteine";
+import { Kachel, Ziel } from "./Bausteine";
 import { Marke } from "./Rahmen";
+import { motto } from "./worte";
 
 export function Qr({ text }: { text: string }) {
   const { n, pfad } = useMemo(() => {
@@ -18,11 +19,11 @@ export function Qr({ text }: { text: string }) {
 
 /** Aushang in A4. Nur im Druck sichtbar (siehe styles.css). */
 export function Zettel({ k, m, stand, url, zeilen }: { k: Kurs; m: Motiv; stand: string; url: string; zeilen: string[] }) {
-  const { t, datumVoll } = useI18n(), fehlt = mitMindestzahl(k) ? k.fehlt : 0;
+  const i = useI18n(), { t, datumVoll } = i, min = mitMindestzahl(k);
   return (
     <div className={`zettel g-${m.gruppe.id}`} aria-hidden="true">
       <div className="zettel-oben"><Kachel m={m} gross /><p className="zettel-frage">{t.zettel.titel}</p><p className="zettel-kurs" lang="de">{schoen(k.name)}</p>{zeilen.map((z) => <p key={z} className="zettel-zeile">{z}</p>)}</div>
-      <div className="zettel-mitte"><Runde kurs={k} max={9} gross /><p>{t.lage.dabei(k.angemeldet)}. <strong>{fehlt ? t.lage.fehlt(fehlt) : t.lage.frei(k.frei)}!</strong></p></div>
+      <div className="zettel-mitte">{min && <Ziel k={k} gross />}<p><strong>{motto(k, i)}</strong> {min && k.fehlt ? t.lage.von(k.angemeldet, k.min) : t.lage.frei(k.frei)}</p></div>
       <div className="zettel-fuss"><Qr text={url} /><div><p className="zettel-scan">{t.zettel.scan}</p><p className="zettel-klein">{t.zettel.stand(datumVoll(stand))}<br />{t.zettel.hinweis}</p><p className="zettel-marke"><Marke />Fehlst du?</p></div></div>
     </div>
   );

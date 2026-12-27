@@ -8,7 +8,8 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { VERSION, baueKurse, beobachte, pruefe, verlauf } from "./aufbereiten.mjs";
+import { VERSION, baueKurse, beobachte, kurslisteAus, pruefe, verlauf } from "./aufbereiten.mjs";
+import { baueTexte } from "./texte.mjs";
 
 const QUELLE = "https://www.vhsit.berlin.de/VHSKURSE/OpenData/Kurse.json";
 const BILDUNGSZEIT = "https://www.berlin.de/sen/arbeit/weiterbildung/bildungszeit/suche/index.php/index/all.json?q=";
@@ -66,5 +67,6 @@ const beob = beobachte(await lies(MERKER), datei);
 await schreib(MERKER, beob);
 await schreib(pfad("verlauf.json"), verlauf(await lies(pfad("verlauf.json")), beob, datei));
 await schreib(pfad("kurse.json"), datei);
+await Promise.all(Object.entries(baueTexte(kurslisteAus(roh), datei)).map(([n, d]) => schreib(pfad(`texte-${n}.json`), d)));
 await schreib(pfad("status.json"), { version: VERSION, stand, etag, geholt: new Date().toISOString(), quelle: QUELLE, bildungszeit: bzStand, anerkannt: bzIds.size, ...bericht, kommend: datei.kurse.length });
 console.log(`Stand ${stand}: ${datei.kurse.length} kommende Kurse.`, bericht);

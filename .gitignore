@@ -8,3 +8,5 @@ dist
 .env
 .DS_Store
 .claude
+# Kursbeschreibungen (rund 18 MB) liegen nur im Zweig „daten“. Lokal erzeugt sie „npm run daten“.
+public/daten/texte-*.json

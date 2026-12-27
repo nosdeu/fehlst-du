@@ -51,8 +51,16 @@ export function kurslisteAus(roh) {
   return l;
 }
 
+/** Allgemeine Adresse einer Volkshochschule für Anmeldungen: [E-Mail, Telefon, Website]. Keine Angaben zu Personen. */
+export function kontaktAus(a) {
+  const mail = text(a?.mail), roh = text(a?.telefon), link = text(a?.link);
+  if (!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(mail)) return null;
+  const ziffern = roh.replace(/\D/g, "").replace(/^(0049|49(?=30))/, "").replace(/^0?30(?=\d{7,})/, "");
+  return [mail.toLowerCase(), /^\d{6,9}$/.test(ziffern) ? `030 ${ziffern.slice(0, 5)} ${ziffern.slice(5)}`.trim() : "", link ? (/^https?:/.test(link) ? link : `https://${link}`) : ""];
+}
+
 /** Erhöhen, wenn sich die Aufbereitung ändert. Dann wird auch eine unveränderte Quelldatei neu verarbeitet. */
-export const VERSION = 2;
+export const VERSION = 3;
 
 /**
  * An wie vielen Tagen der Kurs stattfindet. Das Feld „anzahl_termine“ taugt dafür nicht: Es enthält fast immer
@@ -63,7 +71,7 @@ export const anzahlTage = (termine, beginn, ende) => new Set(termine.map((t) => 
 /** Baut die kompakte Datei kurse.json aus der Originaldatei. `bzIds`: anerkannte Bildungszeit-Angebote. */
 export function baueKurse(roh, stand, bzIds = new Set()) {
   const tag = stand.slice(0, 10);
-  const orte = [], ortIndex = new Map(), tags = [], tagIndex = new Map(), kurse = [];
+  const orte = [], ortIndex = new Map(), tags = [], tagIndex = new Map(), kurse = [], kontakt = [];
   const bericht = { gesamt: 0, vergangen: 0, unbrauchbar: 0, einzel: 0, namenEntfernt: 0 };
   const merke = (arr, idx, schluessel, wert) => {
     let i = idx.get(schluessel);
@@ -75,6 +83,7 @@ export function baueKurse(roh, stand, bzIds = new Set()) {
     const min = zahl(v.minimale_teilnehmerzahl), max = zahl(v.maximale_teilnehmerzahl), frei = zahl(v.aktuelle_teilnehmerzahl);
     const beginn = text(v.beginn_datum), bezirk = bezirkIndex(text(v.bezirk));
     if (![min, max, frei].every(Number.isFinite) || !/^\d{4}-\d\d-\d\d$/.test(beginn) || !v.guid || !text(v.name) || bezirk < 0) { bericht.unbrauchbar++; continue; }
+    kontakt[bezirk] ??= kontaktAus(v.anmeldung);
     if (beginn <= tag) { bericht.vergangen++; continue; }
     if (max <= 1) { bericht.einzel++; continue; }
 
@@ -112,7 +121,7 @@ export function baueKurse(roh, stand, bzIds = new Set()) {
     ]);
   }
   kurse.sort((x, y) => (x[13] < y[13] ? -1 : x[13] > y[13] ? 1 : x[0] < y[0] ? -1 : 1));
-  return { datei: { version: VERSION, stand, felder: FELDER, orte, tags, kurse }, bericht };
+  return { datei: { version: VERSION, stand, felder: FELDER, orte, tags, kontakt: Array.from(kontakt, (k) => k ?? null), kurse }, bericht };
 }
 
 /**

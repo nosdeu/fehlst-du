@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BETREIBER, PROJEKT } from "../config";
 import { SPRACHEN, TEXTE, useI18n } from "../i18n";
 import { Icon, KopfVorrat } from "./Bausteine";
+import { LOGO } from "./logo";
 
 /** Ein freier Platz, der sich freut. */
 export const Marke = () => <svg className="marke-bild" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" /><path d="M12.500 23.500q7.500 8 15 0" /><circle cx="14.500" cy="16.500" r="2.300" /><circle cx="25.500" cy="16.500" r="2.300" /></svg>;
@@ -38,8 +39,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <p className="fuss-links">
             <Link to="/{-$lang}/impressum" params={{ lang }}>{n.impressum}</Link>
             {PROJEKT.repo && <a href={PROJEKT.repo}>{t.fuss.code}</a>}
-            <span>{t.fuss.von} <a href={BETREIBER.web}>{BETREIBER.name}</a></span>
-          </p>
+            </p>
+          <p className="fuss-von"><span>{t.fuss.von}</span><a href={BETREIBER.web} aria-label={BETREIBER.name}><svg viewBox={LOGO.rahmen} aria-hidden="true">{LOGO.pfade.map((d) => <path key={d} d={d} />)}</svg></a></p>
         </div>
       </footer>
     </>

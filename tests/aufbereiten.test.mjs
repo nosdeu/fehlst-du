@@ -32,7 +32,8 @@ test("Namen und Kontaktdaten gelangen nicht in die Ausgabe", () => {
   assert.equal(ohneKontakt("Spanisch A1, Anmeldung unter vhs@example.org"), "Spanisch A1");
   assert.equal(ohneKontakt("Yoga am Abend"), "Yoga am Abend");
   const s = JSON.stringify(baueKurse(roh(kurs({ name: "Aquarell mit Erika Muster", ansprechperson: { vorname: "Max", name: "Beispiel", mail: "max@example.org", telefon: "030 1" }, anmeldung: { mail: "vhs@example.org" } })), STAND).datei);
-  for (const x of ["Muster", "Beispiel ", "example.org", "030 1"]) assert.ok(!s.includes(x), x);
+  for (const x of ["Muster", "Beispiel ", "max@example.org", "030 1"]) assert.ok(!s.includes(x), x);
+  assert.ok(s.includes("vhs@example.org")); // Die allgemeine Adresse der Volkshochschule braucht man zum Anmelden.
 });
 test("Online-Erkennung", () => {
   assert.equal(istOnline("Spanisch A1", [], { lehrstaette: "Online" }), true);

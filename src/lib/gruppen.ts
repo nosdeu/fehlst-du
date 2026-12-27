@@ -6,14 +6,14 @@ import { THEMEN } from "./themen.ts";
 /** `hell` und `kraft` gelten für Bilder und Druck; auf der Seite stehen dieselben Farben in styles.css (.g-…). */
 export interface Gruppe { id: string; symbol: Gross; hell: string; kraft: string; themen: string[]; de: string; en: string; es: string }
 export const GRUPPEN: Gruppe[] = [
-  { id: "sprachen", symbol: "chats-circle", hell: "#dce8ff", kraft: "#1f4fa8", themen: ["deutsch", "englisch", "spanisch", "italienisch", "franzoesisch", "sprachen"], de: "Sprachen", en: "Languages", es: "Idiomas" },
-  { id: "bewegung", symbol: "sneaker-move", hell: "#d9f1dc", kraft: "#1c6a39", themen: ["entspannung", "fitness", "gesundheit"], de: "Bewegung", en: "Fitness", es: "Bienestar" },
-  { id: "kochen", symbol: "cooking-pot", hell: "#ffe5cf", kraft: "#a04505", themen: ["kochen"], de: "Kochen", en: "Cooking", es: "Cocina" },
-  { id: "kreativ", symbol: "palette", hell: "#ffe0ea", kraft: "#a3245a", themen: ["malen", "keramik", "naehen", "handwerk", "foto"], de: "Kreativ", en: "Creative", es: "Creatividad" },
-  { id: "buehne", symbol: "guitar", hell: "#eae1fd", kraft: "#5b35a8", themen: ["musik", "tanz", "theater"], de: "Musik und Tanz", en: "Music and dance", es: "Música y baile" },
-  { id: "digital", symbol: "laptop", hell: "#d2efed", kraft: "#015e5e", themen: ["digital"], de: "Digital", en: "Digital", es: "Digital" },
-  { id: "beruf", symbol: "briefcase", hell: "#fff0c2", kraft: "#775300", themen: ["beruf", "grundbildung"], de: "Beruf und Schule", en: "Work and school", es: "Trabajo y escuela" },
-  { id: "wissen", symbol: "globe-hemisphere-west", hell: "#e9e6de", kraft: "#4f4a3d", themen: ["gesellschaft", "kultur", "schreiben"], de: "Wissen und Kultur", en: "Ideas and culture", es: "Saber y cultura" },
+  { id: "sprachen", symbol: "chats-circle", hell: "#c5e1ec", kraft: "#013a4b", themen: ["deutsch", "englisch", "spanisch", "italienisch", "franzoesisch", "sprachen"], de: "Sprachen", en: "Languages", es: "Idiomas" },
+  { id: "bewegung", symbol: "sneaker-move", hell: "#83c6cf", kraft: "#410423", themen: ["entspannung", "fitness", "gesundheit"], de: "Bewegung", en: "Fitness", es: "Bienestar" },
+  { id: "kochen", symbol: "cooking-pot", hell: "#edc78f", kraft: "#410423", themen: ["kochen"], de: "Kochen", en: "Cooking", es: "Cocina" },
+  { id: "kreativ", symbol: "palette", hell: "#fab9db", kraft: "#7f0946", themen: ["malen", "keramik", "naehen", "handwerk", "foto"], de: "Kreativ", en: "Creative", es: "Creatividad" },
+  { id: "buehne", symbol: "guitar", hell: "#7f0946", kraft: "#fab9db", themen: ["musik", "tanz", "theater"], de: "Musik und Tanz", en: "Music and dance", es: "Música y baile" },
+  { id: "digital", symbol: "laptop", hell: "#013a4b", kraft: "#c5e1ec", themen: ["digital"], de: "Digital", en: "Digital", es: "Digital" },
+  { id: "beruf", symbol: "briefcase", hell: "#d98f22", kraft: "#011d26", themen: ["beruf", "grundbildung"], de: "Beruf und Schule", en: "Work and school", es: "Trabajo y escuela" },
+  { id: "wissen", symbol: "globe-hemisphere-west", hell: "#cec3bd", kraft: "#410423", themen: ["gesellschaft", "kultur", "schreiben"], de: "Wissen und Kultur", en: "Ideas and culture", es: "Saber y cultura" },
 ];
 const SYMBOL: Record<string, Gross> = {
   entspannung: "flower-lotus", fitness: "sneaker-move", gesundheit: "heartbeat", kochen: "cooking-pot", malen: "palette", keramik: "vase", naehen: "needle", handwerk: "hammer", foto: "camera", musik: "guitar", tanz: "disco-ball", theater: "mask-happy",
