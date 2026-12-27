@@ -9,61 +9,201 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as Char123LangChar125RouteImport } from './routes/{-$lang}'
+import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}.index'
+import { Route as Char123LangChar125ImpressumRouteImport } from './routes/{-$lang}.impressum'
+import { Route as Char123LangChar125MethodeRouteImport } from './routes/{-$lang}.methode'
+import { Route as Char123LangChar125StatistikRouteImport } from './routes/{-$lang}.statistik'
+import { Route as ApiDatenDateiRouteImport } from './routes/api/daten/$datei'
+import { Route as Char123LangChar125KursIdRouteImport } from './routes/{-$lang}.kurs.$id'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const Char123LangChar125Route = Char123LangChar125RouteImport.update({
+  id: '/{-$lang}',
+  path: '/{-$lang}',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => Char123LangChar125Route,
+} as any)
+const Char123LangChar125ImpressumRoute =
+  Char123LangChar125ImpressumRouteImport.update({
+    id: '/impressum',
+    path: '/impressum',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
+const Char123LangChar125MethodeRoute =
+  Char123LangChar125MethodeRouteImport.update({
+    id: '/methode',
+    path: '/methode',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
+const Char123LangChar125StatistikRoute =
+  Char123LangChar125StatistikRouteImport.update({
+    id: '/statistik',
+    path: '/statistik',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
+const ApiDatenDateiRoute = ApiDatenDateiRouteImport.update({
+  id: '/api/daten/$datei',
+  path: '/api/daten/$datei',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char123LangChar125KursIdRoute =
+  Char123LangChar125KursIdRouteImport.update({
+    id: '/kurs/$id',
+    path: '/kurs/$id',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/{-$lang}': typeof Char123LangChar125RouteWithChildren
+  '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
+  '/{-$lang}/methode': typeof Char123LangChar125MethodeRoute
+  '/{-$lang}/statistik': typeof Char123LangChar125StatistikRoute
+  '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/api/daten/$datei': typeof ApiDatenDateiRoute
+  '/{-$lang}/kurs/$id': typeof Char123LangChar125KursIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
+  '/{-$lang}/methode': typeof Char123LangChar125MethodeRoute
+  '/{-$lang}/statistik': typeof Char123LangChar125StatistikRoute
+  '/{-$lang}': typeof Char123LangChar125IndexRoute
+  '/api/daten/$datei': typeof ApiDatenDateiRoute
+  '/{-$lang}/kurs/$id': typeof Char123LangChar125KursIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/{-$lang}': typeof Char123LangChar125RouteWithChildren
+  '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
+  '/{-$lang}/methode': typeof Char123LangChar125MethodeRoute
+  '/{-$lang}/statistik': typeof Char123LangChar125StatistikRoute
+  '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/api/daten/$datei': typeof ApiDatenDateiRoute
+  '/{-$lang}/kurs/$id': typeof Char123LangChar125KursIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/{-$lang}'
+    | '/{-$lang}/impressum'
+    | '/{-$lang}/methode'
+    | '/{-$lang}/statistik'
+    | '/{-$lang}/'
+    | '/api/daten/$datei'
+    | '/{-$lang}/kurs/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/{-$lang}/impressum'
+    | '/{-$lang}/methode'
+    | '/{-$lang}/statistik'
+    | '/{-$lang}'
+    | '/api/daten/$datei'
+    | '/{-$lang}/kurs/$id'
+  id:
+    | '__root__'
+    | '/{-$lang}'
+    | '/{-$lang}/impressum'
+    | '/{-$lang}/methode'
+    | '/{-$lang}/statistik'
+    | '/{-$lang}/'
+    | '/api/daten/$datei'
+    | '/{-$lang}/kurs/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  Char123LangChar125Route: typeof Char123LangChar125RouteWithChildren
+  ApiDatenDateiRoute: typeof ApiDatenDateiRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/{-$lang}': {
+      id: '/{-$lang}'
+      path: '/{-$lang}'
+      fullPath: '/{-$lang}'
+      preLoaderRoute: typeof Char123LangChar125RouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/{-$lang}/': {
+      id: '/{-$lang}/'
+      path: '/'
+      fullPath: '/{-$lang}/'
+      preLoaderRoute: typeof Char123LangChar125IndexRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/{-$lang}/impressum': {
+      id: '/{-$lang}/impressum'
+      path: '/impressum'
+      fullPath: '/{-$lang}/impressum'
+      preLoaderRoute: typeof Char123LangChar125ImpressumRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/{-$lang}/methode': {
+      id: '/{-$lang}/methode'
+      path: '/methode'
+      fullPath: '/{-$lang}/methode'
+      preLoaderRoute: typeof Char123LangChar125MethodeRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/{-$lang}/statistik': {
+      id: '/{-$lang}/statistik'
+      path: '/statistik'
+      fullPath: '/{-$lang}/statistik'
+      preLoaderRoute: typeof Char123LangChar125StatistikRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/api/daten/$datei': {
+      id: '/api/daten/$datei'
+      path: '/api/daten/$datei'
+      fullPath: '/api/daten/$datei'
+      preLoaderRoute: typeof ApiDatenDateiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/{-$lang}/kurs/$id': {
+      id: '/{-$lang}/kurs/$id'
+      path: '/kurs/$id'
+      fullPath: '/{-$lang}/kurs/$id'
+      preLoaderRoute: typeof Char123LangChar125KursIdRouteImport
+      parentRoute: typeof Char123LangChar125Route
     }
   }
 }
 
+interface Char123LangChar125RouteChildren {
+  Char123LangChar125ImpressumRoute: typeof Char123LangChar125ImpressumRoute
+  Char123LangChar125MethodeRoute: typeof Char123LangChar125MethodeRoute
+  Char123LangChar125StatistikRoute: typeof Char123LangChar125StatistikRoute
+  Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
+  Char123LangChar125KursIdRoute: typeof Char123LangChar125KursIdRoute
+}
+
+const Char123LangChar125RouteChildren: Char123LangChar125RouteChildren = {
+  Char123LangChar125ImpressumRoute: Char123LangChar125ImpressumRoute,
+  Char123LangChar125MethodeRoute: Char123LangChar125MethodeRoute,
+  Char123LangChar125StatistikRoute: Char123LangChar125StatistikRoute,
+  Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
+  Char123LangChar125KursIdRoute: Char123LangChar125KursIdRoute,
+}
+
+const Char123LangChar125RouteWithChildren =
+  Char123LangChar125Route._addFileChildren(Char123LangChar125RouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  Char123LangChar125Route: Char123LangChar125RouteWithChildren,
+  ApiDatenDateiRoute: ApiDatenDateiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
+import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

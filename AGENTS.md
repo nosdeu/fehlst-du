@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported architecture
+- Preserve the upstream TanStack Start structure, native CSS, and exact optional-language route filenames; this project is an unchanged import, not a template redesign.

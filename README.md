@@ -1,29 +1,110 @@
-# Welcome to your Lovable project
+# Fehlst du?
 
-This project was built with [Lovable](https://lovable.dev).
+**Mit dir klappt’s: Kurse an Berlins Volkshochschulen, denen nur noch wenige Anmeldungen genügen.**
 
-## Build with Lovable
+Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst können sie ausfallen. „Fehlst du?“ zeigt mit offenen Daten, welche Kurse fast geschafft sind, und macht es leicht, mitzumachen oder jemanden mitzubringen. Die Seite gibt es auf Deutsch, Englisch und Spanisch.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+- **Suchen:** verzeiht Tippfehler, kennt Synonyme, versteht Niveau, Bezirk, Tag und Uhrzeit („Joga abends Pankow“)
+- **Weitersagen:** per WhatsApp, Text, Bild oder Aushang mit QR-Code, geteilte Links zeigen gleich den Kurs
+- **Ausweichen:** Ist ein Kurs voll, erscheinen ähnliche Kurse mit freien Plätzen
+- **Verstehen:** Statistik zu Themen, Wochen, Uhrzeiten und Bezirken, jede Grafik auch als Tabelle und CSV
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+Keine Cookies, keine Konten, keine Besuchsmessung. Im laufenden Betrieb keine KI.
 
-## Development
+> Unabhängiges Projekt für den Open-Data-Ideenwettbewerb Berlin 2026/27. Kein Angebot des Landes Berlin oder der Berliner Volkshochschulen.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+*In English: a small website that uses open data to find courses at Berlin's adult education centres that are one to three people short of their minimum. Code is MIT, content is CC BY 4.0. The data pipeline is one Node script without dependencies, see below.*
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+## Starten
+
+Node.js ab Version 22.12.
+
+```bash
+npm install
 npm run dev
 ```
 
-## Built with
+Die Seite läuft dann auf http://localhost:8080. Eine Kopie der Daten liegt bei, es braucht keine Schlüssel und keine Datenbank.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+| Befehl | Zweck |
+|---|---|
+| `npm run daten` | Neue Kursdaten holen. Hat sich nichts geändert, endet das Skript nach einer kleinen Anfrage. |
+| `npm test` | Tests für Aufbereitung, Suche, Statistik und Übersetzungen |
+| `npm run typecheck` | Typen prüfen |
+| `npm run build` | Produktionsfassung bauen (für Lovable) |
+| `npm run preview` | Produktionsfassung bauen und lokal auf http://localhost:3000 ansehen |
+
+## Datenquellen
+
+| Datensatz | Herausgeber | Lizenz | Wofür |
+|---|---|---|---|
+| [Kurse der Berliner Volkshochschulen](https://daten.berlin.de/datensaetze/kurse) | Servicezentrum der Berliner Volkshochschulen | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de) | Kurse, Termine, Orte, Plätze |
+| [Suche nach anerkannten Veranstaltungen (Bildungszeit)](https://daten.berlin.de/datensaetze/simple_search_wwwberlindesenarbeitweiterbildungbildungszeitsuche) | Senatsverwaltung für Arbeit, Soziales, Gleichstellung, Integration, Vielfalt und Antidiskriminierung | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.de) | Anerkannte Bildungszeit-Kurse |
+| [Einwohnerdichte 2025 (Umweltatlas)](https://daten.berlin.de/datensaetze/einwohnerdichte-2025-umweltatlas-wfs-b2654f6b) | Amt für Statistik Berlin-Brandenburg | [CC BY 3.0 DE](https://creativecommons.org/licenses/by/3.0/de/) | Einwohnerzahl je Bezirk |
+
+Die Daten wurden ausgewählt, zusammengefasst und umgerechnet. Namen von Lehrenden und Kontaktdaten übernehmen wir nicht. Aufbau der erzeugten Dateien: [DATEN.md](DATEN.md).
+
+**Achtung beim Nachnutzen:** Das Feld `aktuelle_teilnehmerzahl` enthält die *freien Plätze*, nicht die Anmeldungen. Belege stehen auf der Seite „Daten und Methode“. Eine schriftliche Bestätigung der Volkshochschulen steht noch aus.
+
+## So bleibt die Seite aktuell
+
+1. [`daten.yml`](.github/workflows/daten.yml) läuft sechsmal am Tag auf GitHub und fragt, ob es eine neue Datei gibt.
+2. Nur dann lädt [`scripts/daten.mjs`](scripts/daten.mjs) die rund 76 MB, prüft sie und schreibt daraus knapp 3 MB.
+3. Das Ergebnis liegt im Zweig `daten`. Er hat immer genau einen Commit, damit das Repository klein bleibt.
+4. Die Website holt die Dateien von dort und merkt sie sich zehn Minuten. Klappt das nicht, nutzt sie die mitgelieferte Kopie und zeigt deren Datum.
+
+Wirkt eine neue Datei fehlerhaft (zu wenige Kurse, älter als die vorhandene, Felder mit anderer Bedeutung), wird sie verworfen. Der Lauf schlägt dann sichtbar fehl, und die Seite zeigt weiter den alten Stand mit Datum.
+
+## Veröffentlichen
+
+### GitHub
+
+1. Repository anlegen und diesen Ordner hochladen.
+2. Unter *Actions* den Ablauf „Daten erneuern“ einmal von Hand starten. Er legt den Zweig `daten` an.
+3. In [`src/config.ts`](src/config.ts) die Adressen von Repository, Datenzweig und Website eintragen.
+
+### Lovable
+
+Lovable übernimmt bestehende GitHub-Repositorys nicht direkt. Es gibt einen Weg über eine ZIP-Datei:
+
+1. ZIP ohne `node_modules` und Build-Ordner erzeugen: `git archive --format=zip -o fehlst-du.zip HEAD`
+2. In Lovable auf *+* → *Import project to Lovable* → *Upload code* gehen und die ZIP-Datei wählen.
+3. Prüfen, ob die Adressen in `src/config.ts` stimmen, und *Publish* drücken.
+4. Wer den Code danach auf GitHub pflegen will, verbindet das Projekt dort. Lovable legt dafür ein **neues** Repository an. Die Datenautomatik muss dann in diesem Repository laufen, oder `datenUrl` zeigt weiter auf das erste.
+
+Ein Push nach GitHub veröffentlicht nichts. Dafür ist immer *Publish* in Lovable nötig. Neue Kursdaten brauchen das nicht, sie kommen über den Zweig `daten`.
+
+Die Seite läuft auch bei jedem anderen Anbieter, der TanStack Start unterstützt.
+
+| In `src/config.ts` | Oder als Umgebungsvariable | Beispiel | Wirkung |
+|---|---|---|---|
+| `datenUrl` | `VITE_DATEN_URL` | `https://raw.githubusercontent.com/ORG/fehlst-du/daten` | Täglich erneuerte Daten. Leer = mitgelieferte Kopie |
+| `seite` | `VITE_SEITE_URL` | `https://fehlst-du.lovable.app` | Vorschaubild geteilter Links |
+
+## Aufbau
+
+```
+scripts/          Daten holen, prüfen, aufbereiten (nur Node, keine Pakete)
+public/daten/     Mitgelieferte Kopie der aufbereiteten Daten
+daten-zustand/    Beobachtung über die Zeit, Startwert für den Zweig „daten“
+src/lib/          Suche, ähnliche Kurse, Statistik (ohne Oberfläche, getestet)
+src/i18n/         Texte in drei Sprachen
+src/routes/       Seiten
+src/config.ts     Alles, was man für eine eigene Kopie anpassen muss
+```
+
+**Für eine andere Stadt:** Wenn deren Volkshochschule Mindestzahl, Höchstzahl und freie Plätze veröffentlicht, genügt es, `baueKurse` in `scripts/aufbereiten.mjs` und die Liste in `src/lib/bezirke.ts` anzupassen.
+
+## Einsatz von KI
+
+Claude (Anthropic) hat bei Recherche, Programmierung, Texten und Übersetzung geholfen. Verantwortlich für Inhalt und Zahlen ist nosDeu.
+
+## Lizenzen
+
+- Code: [MIT](LICENSE)
+- Texte, Grafiken und aufbereitete Daten: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), „Fehlst du? / nosDeu“. Für die Ausgangsdaten gelten die Lizenzen oben.
+- Schriften: Atkinson Hyperlegible Next und Space Grotesk, [SIL Open Font License 1.1](https://openfontlicense.org)
+- Symbole: [Phosphor Icons](https://phosphoricons.com), MIT
+- Gesichter: selbst gezeichnet, sie zeigen keine echten Teilnehmenden
+
+Gebaut von [nosDeu](https://nosdeu.com).
