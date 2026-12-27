@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { ohneAnhang } from "../lib/adresse";
 import { ALT_AB_TAGEN, type Zustand } from "../lib/daten";
 import { DRINGEND_TAGE } from "../lib/dringend";
 import { motiv, type Motiv } from "../lib/gruppen";
@@ -117,6 +118,6 @@ export function Wahl({ name, wert, setze, optionen }: { name: string; wert: stri
 /** Öffnet das Teilen-Menü des Geräts; wo es keines gibt, landet der Link in der Zwischenablage. */
 export function TeilenKnopf({ text, url, klasse = "knopf hell", children }: { text: string; url?: string; klasse?: string; children: ReactNode }) {
   const { t } = useI18n(), [kopiert, setKopiert] = useState(false);
-  const los = async () => { if (await gibWeiter({ titel: "Fehlst du?", text, url: url ? new URL(url, location.origin).href : location.href.split("#")[0] }) === "kopiert") { setKopiert(true); setTimeout(() => setKopiert(false), 2500); } };
+  const los = async () => { if (await gibWeiter({ titel: "Fehlst du?", text, url: url ? new URL(url, location.origin).href : ohneAnhang(location.href) }) === "kopiert") { setKopiert(true); setTimeout(() => setKopiert(false), 2500); } };
   return <button type="button" className={klasse} onClick={los}><Icon n={kopiert ? "check" : "share-network"} /><span role="status">{kopiert ? t.teilen.kopiert : children}</span></button>;
 }
