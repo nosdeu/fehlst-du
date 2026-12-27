@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { ohneAnhang } from "../src/lib/adresse.ts";
 import { de } from "../src/i18n/de.ts";
 import { en } from "../src/i18n/en.ts";
 import { es } from "../src/i18n/es.ts";
@@ -40,4 +41,9 @@ const form = (x: unknown): unknown => (typeof x === "function" ? `f${x.length}` 
 test("Alle drei Sprachen sind vollständig", () => {
   assert.deepEqual(form(en), form(de)); assert.deepEqual(form(es), form(de));
   assert.ok(THEMEN.every((t) => t.de && t.en && t.es));
+});
+
+test("Geteilte Links behalten die Suche, aber keine fremden Kennungen", () => {
+  assert.equal(ohneAnhang("https://a.test/es?q=yoga&fbclid=abc&bezirk=2&utm_source=x#treffer"), "https://a.test/es?q=yoga&bezirk=2");
+  assert.equal(ohneAnhang("https://a.test/?__lovable_token=geheim"), "https://a.test/"); assert.equal(ohneAnhang("https://a.test/statistik?frage=wochen"), "https://a.test/statistik?frage=wochen");
 });

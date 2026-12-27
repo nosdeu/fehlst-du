@@ -1,6 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Bild, Icon, KursListe, Laden, PlakatListe, Reihe, StandZeile, TeilenKnopf, Wahl } from "../components/Bausteine";
+import { SUCHFELDER } from "../lib/adresse";
 import { BEZIRKE } from "../lib/bezirke";
 import { useKurse, useVerlauf, type Daten } from "../lib/daten";
 import { auswahl, dringend } from "../lib/dringend";
@@ -37,7 +38,8 @@ function Start() {
   const eine = useMemo(() => z.lage !== "da" ? null : z.daten.kurse.filter((k) => k.min > 1 && k.fehlt === 1 && k.beginn > z.daten.heute && tageZwischen(z.daten.heute, k.beginn) <= 45).length, [z]);
   const los = () => { (document.activeElement as HTMLElement | null)?.blur(); document.getElementById("treffer")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 
-  const ruhig = !eingabe.trim() && !Object.values(s).some((x) => x !== undefined);
+  // Nur eigene Felder zählen: Links aus sozialen Netzwerken bringen oft fremde Angaben wie „fbclid“ mit.
+  const ruhig = !eingabe.trim() && !SUCHFELDER.some((x) => s[x] !== undefined);
 
   return (
     <>
