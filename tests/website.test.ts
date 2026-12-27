@@ -7,7 +7,7 @@ import { en } from "../src/i18n/en.ts";
 import { es } from "../src/i18n/es.ts";
 import { aehnliche } from "../src/lib/aehnlich.ts";
 import { FELDER, entpacke, plusTage, tageBisEntscheidung, type KurseDatei } from "../src/lib/kurs.ts";
-import { fehlendeVerteilung, jeBezirk, jeThema, kennzahlen, waehle, wirkung } from "../src/lib/statistik.ts";
+import { fehlendeVerteilung, jeBezirk, jeThema, kennzahlen, knappste, waehle, wirkung, zwillinge } from "../src/lib/statistik.ts";
 import { baueIndex, fastGleich, suche, verstehe } from "../src/lib/suche.ts";
 import { THEMEN, themaIndex } from "../src/lib/themen.ts";
 
@@ -46,4 +46,11 @@ test("Alle drei Sprachen sind vollständig", () => {
 test("Geteilte Links behalten die Suche, aber keine fremden Kennungen", () => {
   assert.equal(ohneAnhang("https://a.test/es?q=yoga&fbclid=abc&bezirk=2&utm_source=x#treffer"), "https://a.test/es?q=yoga&bezirk=2");
   assert.equal(ohneAnhang("https://a.test/?__lovable_token=geheim"), "https://a.test/"); assert.equal(ohneAnhang("https://a.test/statistik?frage=wochen"), "https://a.test/statistik?frage=wochen");
+});
+
+test("Volle Kurse finden nur Kurse mit genau demselben Titel, in denen noch jemand gebraucht wird", () => {
+  const ks = waehle(kurse, heute, { tage: 90, bezirk: null, format: "alle" }), paare = zwillinge(ks);
+  assert.ok(paare.length > 0);
+  for (const p of paare) { assert.ok(p.voll.voll && p.frei.fehlt > 0 && !p.frei.voll); assert.equal(p.frei.name.toLowerCase().replace(/\W/g, ""), p.voll.name.toLowerCase().replace(/\W/g, "")); }
+  const reihe = knappste(ks); assert.ok(reihe.every((k, i) => !i || k.fehlt >= reihe[i - 1].fehlt)); assert.equal(reihe.length, kennzahlen(ks).unter);
 });

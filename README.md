@@ -9,7 +9,8 @@ Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst könne
 - **Weitersagen:** per WhatsApp, Text, Bild, Story oder Aushang mit QR-Code, geteilte Links zeigen gleich den Kurs
 - **Dabei sein ohne Konto:** in drei oder vier kurzen Schritten das offizielle Formular der Volkshochschulen ausfüllen, mit dem Finger unterschreiben und per E-Mail schicken. Das PDF entsteht im Browser, die Angaben erreichen unseren Server nicht
 - **Ausweichen:** Ist ein Kurs voll, erscheinen ähnliche Kurse mit freien Plätzen
-- **Verstehen:** Statistik zu Themen, Wochen, Uhrzeiten und Bezirken, jede Grafik auch als Tabelle und CSV
+- **Verstehen:** Ein Kästchen je wartendem Kurs, ein Regler zeigt, wie viele Kurse angehen, wenn Leute dazukommen, mit Bild zum Weitergeben
+- **Daraus lernen:** ausgebuchte und gesuchte Themen, volle Kurse mit einem Zwilling, der noch Leute braucht, und der Vergleich der Bezirke. Dazu ein Explorer, jede Grafik auch als Tabelle und CSV
 
 Keine Cookies, keine Konten, keine Besuchsmessung. Im laufenden Betrieb keine KI.
 
@@ -60,28 +61,20 @@ Wirkt eine neue Datei fehlerhaft (zu wenige Kurse, älter als die vorhandene, Fe
 
 ## Veröffentlichen
 
-### GitHub
+Dieses Repository ist in beide Richtungen mit einem Lovable-Projekt verbunden: Ein Push auf `main` erscheint in Lovable, Änderungen in Lovable landen als Commit hier. Online geht ein neuer Stand erst mit *Publish* in Lovable. Neue Kursdaten brauchen das nicht, sie kommen über den Zweig `daten`. Die Historie von `main` nicht umschreiben (kein Force-Push), sonst gerät die Verbindung durcheinander.
 
-1. Repository anlegen und diesen Ordner hochladen.
-2. Unter *Actions* den Ablauf „Daten erneuern“ einmal von Hand starten. Er legt den Zweig `daten` an.
+### Eine eigene Kopie
+
+1. Repository forken.
+2. Unter *Actions* die Abläufe erlauben und „Daten erneuern“ einmal von Hand starten. Er legt den Zweig `daten` an.
 3. In [`src/config.ts`](src/config.ts) die Adressen von Repository, Datenzweig und Website eintragen.
-
-### Lovable
-
-Lovable übernimmt bestehende GitHub-Repositorys nicht direkt. Es gibt einen Weg über eine ZIP-Datei:
-
-1. ZIP ohne `node_modules` und Build-Ordner erzeugen: `git archive --format=zip -o fehlst-du.zip HEAD`
-2. In Lovable auf *+* → *Import project to Lovable* → *Upload code* gehen und die ZIP-Datei wählen.
-3. Prüfen, ob die Adressen in `src/config.ts` stimmen, und *Publish* drücken.
-4. Wer den Code danach auf GitHub pflegen will, verbindet das Projekt dort. Lovable legt dafür ein **neues** Repository an. Die Datenautomatik muss dann in diesem Repository laufen, oder `datenUrl` zeigt weiter auf das erste.
-
-Ein Push nach GitHub veröffentlicht nichts. Dafür ist immer *Publish* in Lovable nötig. Neue Kursdaten brauchen das nicht, sie kommen über den Zweig `daten`.
+4. Für Lovable: Ein vorhandenes Repository lässt sich nicht direkt verbinden. Den Ordner als ZIP hochladen (`git archive --format=zip -o fehlst-du.zip HEAD`) und das Projekt danach mit GitHub verbinden. Lovable legt dabei ein neues Repository an, das man umbenennen darf.
 
 Die Seite läuft auch bei jedem anderen Anbieter, der TanStack Start unterstützt.
 
 | In `src/config.ts` | Oder als Umgebungsvariable | Beispiel | Wirkung |
 |---|---|---|---|
-| `datenUrl` | `VITE_DATEN_URL` | `https://raw.githubusercontent.com/ORG/fehlst-du/daten` | Täglich erneuerte Daten. Leer = mitgelieferte Kopie |
+| `datenUrl` | `VITE_DATEN_URL` | `https://raw.githubusercontent.com/nosdeu/fehlst-du/daten` | Täglich erneuerte Daten. Leer = mitgelieferte Kopie |
 | `seite` | `VITE_SEITE_URL` | `https://fehlst-du.lovable.app` | Vorschaubild geteilter Links |
 
 ## Aufbau

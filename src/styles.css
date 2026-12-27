@@ -305,18 +305,65 @@ tbody th { font-weight: 700; }
 .schmal { width: auto; margin-top: 0.8rem; }
 
 /* Statistik: eine Frage nach der anderen */
-.kennzahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-block: 1.3rem 0.8rem; }
-.kennzahlen li { background: var(--karte); border-radius: 1.3rem; padding: 0.9rem 1rem; line-height: 1.3; font-size: 0.95rem; box-shadow: var(--schatten); }
-.kennzahlen li:first-child { background: var(--sonne); color: var(--auf-sonne); }
-.kennzahlen strong { display: block; font-family: var(--titel); font-weight: 500; font-size: 1.6rem; line-height: 1.2; letter-spacing: -0.04em; }
-.wirkung { background: var(--hauch); border-radius: 1.6rem; padding: 1.4rem 1.2rem; margin-top: 2rem; }
-.wirkung label { display: block; margin-top: 0.8rem; font-weight: 700; }
-.wirkung output { font-size: 1.4rem; font-weight: 700; }
-.wirkung input { width: 100%; accent-color: var(--haupt); height: 2.6rem; }
-.wirkung-satz { font-size: 1.08rem; }
-.wirkung-zahlen { display: grid; gap: 0.5rem; margin-block: 0.7rem 0.9rem; }
-.wirkung-zahlen p { display: grid; grid-template-columns: 6rem 1fr; align-items: center; gap: 0.8rem; line-height: 1.3; }
-.wirkung-zahlen strong { font-family: var(--titel); font-weight: 500; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.04em; color: var(--haupt-text); }
+/* Statistik: die Rechnung mit einem Kästchen je Kurs */
+.rechnung { background: var(--band); color: #f6f3ec; padding-block: 1.6rem 2rem; }
+.rechnung :focus-visible { outline-color: #fab9db; }
+.rechnung-reihe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+.rechnung-spiel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; min-width: 0; }
+.rechnung-wo, .rechnung-einsicht, .rechnung-hinweis { color: #c5e1ec; }
+.rechnung h1 { color: #fab9db; font-size: clamp(1.7rem, 7.4vw, 2.6rem); line-height: 1.16; margin-block: 0.4rem 0.8rem; }
+.rechnung .wahl { max-width: 20rem; margin-bottom: 1rem; }
+.rechnung .wahl > span { color: #c5e1ec; }
+.rechnung .wahl select { color: var(--tinte); }
+.rechnung-steuer { position: sticky; top: 0; z-index: 3; align-self: start; background: var(--band); margin-inline: calc(-1 * var(--seite)); padding: 0.6rem var(--seite) 0.5rem; }
+.rechnung-steuer label { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.rechnung-steuer output { font: 500 1.6rem var(--titel); letter-spacing: -0.04em; color: #fab9db; font-variant-numeric: tabular-nums; }
+.rechnung-steuer input { width: 100%; accent-color: #d98f22; height: 2.6rem; }
+.rechnung-zahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+.rechnung-zahlen div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.rechnung-zahlen dt { font-size: 0.8rem; line-height: 1.25; color: #c5e1ec; }
+.rechnung-zahlen dd { margin: 0; font: 500 clamp(1.3rem, 6.2vw, 2.1rem) var(--titel); letter-spacing: -0.05em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.vorschlaege { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.rechnung .chip { background: transparent; color: #f6f3ec; border-color: #83c6cf; }
+.rechnung .chip[aria-pressed="true"] { background: #fab9db; border-color: #fab9db; color: #410423; font-weight: 700; }
+.rechnung-einsicht { min-height: 3em; }
+.felder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
+.stufe { min-width: 0; }
+.stufe p { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.35rem; font-size: 0.85rem; color: #c5e1ec; font-variant-numeric: tabular-nums; }
+.stufe p span:first-child { font-weight: 700; color: #f6f3ec; }
+.stufe canvas { display: block; max-width: 100%; }
+.rechnung .knopfreihe { align-items: center; }
+.rechnung .knopf { background: #fab9db; color: #410423; padding-inline: 1.1rem; } .rechnung .knopf:hover { background: #fddced; }
+.rechnung .knopf.hell { background: transparent; color: #f6f3ec; border-color: #83c6cf; } .rechnung .knopf.hell:hover { border-color: #fab9db; color: #fab9db; }
+.rechnung .textknopf { color: #c5e1ec; }
+.rechnung .kursliste { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; color: var(--tinte); }
+.rechnung-hinweis { margin-top: 1rem; font-size: 0.85rem; max-width: 36rem; }
+
+/* Drei Befunde */
+.befunde { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 2rem; }
+.befunde > h2 { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+.befund { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; background: var(--karte); border-radius: 1.6rem; padding: 1.3rem 1.1rem; box-shadow: var(--schatten); }
+.befund h3 { font-size: 1.2rem; line-height: 1.25; }
+.befund > p { max-width: 44rem; }
+.befund > .knopf { justify-self: start; }
+.gegenueber { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+.gegen h4 { font-size: 0.95rem; margin-bottom: 0.2rem; }
+.gegen a, .bezirke-liste a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.2rem 0.8rem; padding-block: 0.45rem; text-decoration: none; }
+.gegen a:hover span, .bezirke-liste a:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
+.gegen strong, .bezirke-liste strong { font: 500 1.2rem var(--titel); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.gegen i, .bezirke-liste i { grid-column: 1 / -1; height: 0.55rem; border-radius: 1rem; background: var(--spur); overflow: hidden; }
+.gegen b, .bezirke-liste b { display: block; height: 100%; border-radius: 1rem; background: var(--s-warm); }
+.gegen-voll b { background: var(--s-kuehl); }
+.bezirke-liste small { grid-column: 1 / -1; color: var(--tinte2); font-size: 0.85rem; }
+.paare { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+.paare li { min-width: 0; border: 1.5px solid var(--linie); border-radius: 1.2rem; padding: 0.8rem; }
+.paare h4 { font-size: 1rem; line-height: 1.3; hyphens: auto; overflow-wrap: anywhere; }
+.paare a { display: block; margin-top: 0.45rem; padding: 0.45rem 0.65rem; border-radius: 0.8rem; font-size: 0.92rem; line-height: 1.35; text-decoration: none; }
+.paare a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.paare b { display: block; }
+.paar-voll a { background: var(--grund); color: var(--tinte2); }
+.paar-frei a { background: var(--gut); color: var(--auf-gut); }
+
 .antworten { margin-top: 2rem; }
 .fragen { margin-top: 0.7rem; position: relative; }
 .statistik-filter { margin-block: 0.5rem 0.9rem; }
@@ -393,8 +440,6 @@ tbody th { font-weight: 700; }
   .band-kopf { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
   .filter { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 1.2rem; } .filter .haken { grid-column: span 2; }
   .statistik-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); } .statistik-filter > :first-child { grid-column: auto; }
-  .kennzahlen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .wirkung-zahlen { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; } .wirkung-zahlen p { display: block; } .wirkung-zahlen strong { display: block; font-size: 2.4rem; }
   .weitersagen { grid-template-columns: 1fr auto; align-items: center; padding: 1.8rem 2rem; }
   .teilen { grid-template-columns: 13rem minmax(0, 1fr); padding: 1.7rem; gap: 2rem; } .eckdaten { padding: 0.7rem 1.7rem; } .mitmachen, .details, .inhalt, .anmeldung { padding-inline: 1.7rem; }
   .teilen-wege .haupt { justify-content: start; grid-auto-columns: auto; } .teilen-wege .haupt .knopf { padding-inline: 1.3rem; }
@@ -402,9 +447,17 @@ tbody th { font-weight: 700; }
   .doppel-zeile > span:first-child { grid-column: auto; } .gespiegelt .doppel-zeile > span:first-child { text-align: left; } .doppel-zeile { padding-block: 0.2rem; }
   .waerme { font-size: 0.92rem; } .waerme .einheit { position: static; clip-path: none; } .waerme tbody th, .waerme thead td { width: 7.5rem; }
   .messer > div { grid-template-columns: 9rem 1fr 9rem; } .messer .spur { grid-column: auto; grid-row: auto; }
-  .figur { padding: 1.8rem; } .wirkung { padding: 1.8rem 2rem; }
+  .figur { padding: 1.8rem; }
 }
 @media (min-width: 56rem) {
+  .rechnung { padding-block: 2.6rem; }
+  .rechnung-reihe { grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "kopf felder" "steuer felder" "mehr felder" "einsicht felder" "fuss felder"; column-gap: 3.5rem; row-gap: 1.1rem; }
+  .rechnung-spiel { display: contents; }
+  .rechnung-kopf { grid-area: kopf; } .rechnung-steuer { grid-area: steuer; position: static; margin-inline: 0; padding: 0; } .vorschlaege { grid-area: mehr; } .rechnung-einsicht { grid-area: einsicht; } .felder { grid-area: felder; } .rechnung-fuss { grid-area: fuss; }
+  .gegenueber { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
+  .paare { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bezirke-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+  .befund { padding: 1.8rem; }
   .kopf-reihe { min-height: 4.6rem; }
   .menue { position: static; display: flex; gap: 0.3rem; background: none; border: 0; padding: 0; margin-inline: auto 0; }
   .menue a { display: flex; align-items: center; gap: 0.45rem; font-size: 1rem; padding: 0.5rem 0.9rem; } .menue .icon { width: 1.15rem; height: 1.15rem; }

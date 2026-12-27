@@ -1,5 +1,6 @@
 /** Alle Kennzahlen der Statistikseite. Reine Funktionen über die kommenden Kurse, damit jede Zahl nachrechenbar ist. */
 import { BEZIRKE } from "./bezirke.ts";
+import { mitBeratung } from "./dringend.ts";
 import type { Kurs } from "./kurs.ts";
 import { mitMindestzahl, plusTage, tageZwischen } from "./kurs.ts";
 import { THEMEN } from "./themen.ts";
@@ -32,9 +33,12 @@ export function fehlendeVerteilung(ks: Kurs[]) {
   return v;
 }
 
+/** Alle Kurse, die noch Leute brauchen: zuerst die, denen am wenigsten genügen. */
+export const knappste = (ks: Kurs[]) => ks.filter((k) => k.fehlt > 0).sort((a, b) => a.fehlt - b.fehlt || b.minuten - a.minuten);
+
 /** Wirkung: n Menschen gehen zuerst dorthin, wo am wenigsten fehlen. */
 export function wirkung(ks: Kurs[]) {
-  const f = ks.filter((k) => k.fehlt > 0).sort((a, b) => a.fehlt - b.fehlt || b.minuten - a.minuten);
+  const f = knappste(ks);
   const stufen: { menschen: number; kurse: number; stunden: number; dabei: number }[] = [{ menschen: 0, kurse: 0, stunden: 0, dabei: 0 }];
   let m = 0, min = 0, dabei = 0;
   f.forEach((k, i) => { m += k.fehlt; min += k.minuten; dabei += k.angemeldet; stufen.push({ menschen: m, kurse: i + 1, stunden: min / 60, dabei }); });
@@ -67,6 +71,22 @@ export function jeThema(ks: Kurs[], mindestens = 15) {
     const bezahlt = x.filter((k) => k.preis > 0 && k.minuten >= 45);
     return { thema: i, kurse: x.length, voll: anteil(x.filter((k) => k.voll).length, x.length), unter: anteil(x.filter((k) => k.fehlt > 0).length, x.length), eine: x.filter((k) => k.fehlt === 1).length, preisStunde: median(bezahlt.map((k) => k.preis / (k.minuten / 60))), bezahlt: bezahlt.length };
   }).filter((x) => x.kurse >= mindestens);
+}
+
+const titelSchluessel = (s: string) => s.toLowerCase().replace(/[–—]/g, "-").replace(/[„“”"'’!.]/g, "").replace(/\s+/g, " ").trim();
+/**
+ * Ausgebuchte Kurse, zu denen es einen Kurs mit genau demselben Titel gibt, der noch Leute braucht: im selben Bezirk zuerst.
+ * Kurse, vor denen eine Beratung nötig ist, bleiben weg.
+ */
+export function zwillinge(ks: Kurs[]) {
+  const offen = new Map<string, Kurs[]>();
+  for (const k of ks) if (k.fehlt > 0 && !mitBeratung(k)) { const s = titelSchluessel(k.name), l = offen.get(s); if (l) l.push(k); else offen.set(s, [k]); }
+  return ks.filter((k) => k.voll && !mitBeratung(k)).flatMap((voll) => {
+    const l = offen.get(titelSchluessel(voll.name));
+    if (!l) return [];
+    const frei = [...l].sort((a, b) => Number(b.bezirk === voll.bezirk) - Number(a.bezirk === voll.bezirk) || a.fehlt - b.fehlt || (a.beginn < b.beginn ? -1 : 1))[0];
+    return [{ titel: titelSchluessel(voll.name), voll, frei }];
+  });
 }
 
 export const ZEITEN = [[0, 720], [720, 900], [900, 1020], [1020, 1140], [1140, 1440]] as const;

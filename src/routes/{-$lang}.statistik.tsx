@@ -1,39 +1,45 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Laden, StandZeile, Wahl } from "../components/Bausteine";
+import { Befunde } from "../components/Befunde";
+import { Rechnung } from "../components/Rechnung";
 import { Doppelbalken, Figur, Legende, Linie, Saeulen } from "../components/Diagramme";
 import { BEZIRKE } from "../lib/bezirke";
 import { alsCsv, useKurse, useVerlauf, type Daten, type Verlauf } from "../lib/daten";
-import { fehlendeVerteilung, jeBezirk, jeThema, jeVorlauf, jeWoche, jeZeit, kennzahlen, waehle, wirkung, type Auswahl } from "../lib/statistik";
+import { fehlendeVerteilung, jeBezirk, jeThema, jeVorlauf, jeWoche, jeZeit, waehle, type Auswahl } from "../lib/statistik";
 import { kursLink, type Kurs } from "../lib/kurs";
 import { THEMEN } from "../lib/themen";
 import { seitentitel, useI18n } from "../i18n";
 
-const FRAGEN = ["themen", "verteilung", "wochen", "zeiten", "vorlauf", "bezirke", "verlauf"] as const;
+const FRAGEN = ["zeiten", "wochen", "vorlauf", "verlauf", "themen", "verteilung", "bezirke"] as const;
 type Frage = (typeof FRAGEN)[number];
 
 export const Route = createFileRoute("/{-$lang}/statistik")({
-  validateSearch: (s: Record<string, unknown>): { frage?: Frage } => ({ frage: FRAGEN.find((f) => f === s.frage) }),
+  validateSearch: (s: Record<string, unknown>): { frage?: Frage; bezirk?: number } => ({
+    frage: FRAGEN.find((f) => f === s.frage),
+    bezirk: typeof s.bezirk === "number" && Number.isInteger(s.bezirk) && s.bezirk >= 0 && s.bezirk <= 11 ? s.bezirk : undefined,
+  }),
   head: ({ params }) => seitentitel(params.lang, "statistik"), component: Statistik,
 });
 
 const WARM = "var(--s-warm)", HELL = "var(--s-warm-hell)", KUEHL = "var(--s-kuehl)", GRAU = "var(--s-grau)";
 
 function Statistik() {
-  const { t } = useI18n(), z = useKurse(), s = t.statistik;
+  const z = useKurse(), { bezirk } = Route.useSearch(), navigate = useNavigate({ from: Route.fullPath });
+  if (z.lage !== "da") return <div className="breite statistik"><Laden z={z} /></div>;
   return (
-    <div className="breite statistik">
-      <h1>{s.titel}</h1><p className="lesen">{s.satz}</p>
-      {z.lage === "da" ? <Auswertung d={z.daten} /> : <Laden z={z} />}
-    </div>
+    <>
+      <Rechnung d={z.daten} bezirk={bezirk ?? null} setzeBezirk={(b) => navigate({ search: (alt) => ({ ...alt, bezirk: b ?? undefined }), replace: true, resetScroll: false })} />
+      <div className="breite statistik"><Befunde d={z.daten} /><Auswertung d={z.daten} /></div>
+    </>
   );
 }
 
 function Auswertung({ d }: { d: Daten }) {
-  const i = useI18n(), { t } = i, s = t.statistik, v = useVerlauf(), navigate = useNavigate({ from: Route.fullPath }), frage = Route.useSearch().frage ?? "themen";
+  const i = useI18n(), { t } = i, s = t.statistik, v = useVerlauf(), navigate = useNavigate({ from: Route.fullPath }), frage = Route.useSearch().frage ?? "zeiten";
   const [a, setA] = useState<Auswahl>({ tage: 45, bezirk: null, format: "alle" });
-  const alle = useMemo(() => waehle(d.kurse, d.heute, { tage: 45, bezirk: null, format: "alle" }), [d]), ks = useMemo(() => waehle(d.kurse, d.heute, a), [d, a]);
-  const geh = (f: Frage) => navigate({ search: { frage: f }, replace: true, resetScroll: false });
+  const ks = useMemo(() => waehle(d.kurse, d.heute, a), [d, a]);
+  const geh = (f: Frage) => navigate({ search: (alt) => ({ ...alt, frage: f }), replace: true, resetScroll: false });
   // Auf dem Telefon die gewählte Frage in die Mitte der Leiste holen
   useEffect(() => { const x = document.getElementById(`frage-${frage}`), l = x?.closest(".fragen"); if (x && l) l.scrollLeft = x.offsetLeft - (l.clientWidth - x.offsetWidth) / 2; }, [frage]);
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -42,7 +48,6 @@ function Auswertung({ d }: { d: Daten }) {
   };
   return (
     <>
-      <Kennzahlen ks={alle} />
       <section className="antworten">
         <h2>{s.fragenTitel}</h2>
         <div className="fragen" role="tablist" aria-label={s.fragenTitel} onKeyDown={taste}>{FRAGEN.map((f) => <button key={f} id={`frage-${f}`} type="button" role="tab" className="chip" aria-selected={f === frage} aria-controls="antwort" tabIndex={f === frage ? 0 : -1} onClick={() => geh(f)}>{s.fragen[f]}</button>)}</div>
@@ -56,7 +61,6 @@ function Auswertung({ d }: { d: Daten }) {
             : frage === "themen" ? <Themen ks={ks} /> : frage === "verteilung" ? <Verteilung ks={ks} /> : frage === "wochen" ? <Wochen ks={ks} d={d} /> : frage === "zeiten" ? <Zeiten ks={ks} /> : frage === "vorlauf" ? <Vorlauf d={d} a={a} /> : <Bezirke d={d} a={a} />}
         </div>
       </section>
-      <Wirkung ks={alle} />
       <p className="csv-alle"><button className="textknopf" onClick={() => kurseCsv(ks)}>{s.alsCsvKurse}</button></p>
       <StandZeile stand={d.stand} alter={d.alter} />
     </>
@@ -66,26 +70,6 @@ function Auswertung({ d }: { d: Daten }) {
 function kurseCsv(ks: Kurs[]) {
   alsCsv("fehlst-du-kurse", ["Kursnummer", "Titel", "Bezirk", "Thema", "Beginn", "Mindestzahl", "Höchstzahl", "Freie Plätze", "Angemeldet", "Es fehlen", "Online", "Preis", "Link"],
     ks.map((k) => [k.nr, k.name, BEZIRKE[k.bezirk].name, THEMEN[k.thema].de, k.beginn, k.min, k.max, k.frei, k.angemeldet, k.fehlt, k.online ? "ja" : "nein", k.preis, kursLink(k.id)]));
-}
-
-function Wirkung({ ks }: { ks: Kurs[] }) {
-  const { t, zahl } = useI18n(), s = t.statistik.w, f = useMemo(() => wirkung(ks), [ks]);
-  const max = Math.min(1000, ks.reduce((x, k) => x + k.fehlt, 0)), [n, setN] = useState(100), m = Math.min(n, max), w = f(m);
-  return (
-    <section className="wirkung">
-      <h2>{s.titel}</h2>
-      <label htmlFor="menschen">{s.regler}: <output htmlFor="menschen">{zahl(m)}</output></label>
-      <input id="menschen" type="range" min={Math.min(1, max)} max={max} step={1} value={m} onChange={(e) => setN(+e.target.value)} />
-      <p className="wirkung-satz">{s.satz(zahl(m))}</p>
-      <div className="wirkung-zahlen" aria-live="polite"><p><strong>{zahl(w.kurse)}</strong>{s.kurse}</p><p><strong>{zahl(w.dabei)}</strong>{s.dabei}</p><p><strong>{zahl(w.stunden)}</strong>{s.stunden}</p></div>
-      <p className="leise">{s.hinweis}</p>
-    </section>
-  );
-}
-
-function Kennzahlen({ ks }: { ks: Kurs[] }) {
-  const { t, zahl } = useI18n(), s = t.statistik.kz, k = kennzahlen(ks);
-  return <ul className="kennzahlen">{[[k.eine, s.eine], [k.wartende, s.wartende], [k.voll, s.voll], [k.kurse, s.kurse]].map(([n, name]) => <li key={name}><strong>{zahl(n as number)}</strong>{name}</li>)}</ul>;
 }
 
 function Themen({ ks }: { ks: Kurs[] }) {
