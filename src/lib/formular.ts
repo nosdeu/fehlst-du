@@ -1,8 +1,8 @@
 /** Füllt das offizielle Anmeldeformular der Berliner Volkshochschulen im Browser aus. Nichts davon verlässt das Gerät. */
 export type Zahlung = "sepa" | "ec" | "kredit" | "bar";
 export interface Angaben {
-  vorname: string; nachname: string; strasse: string; ort: string; mail: string; telefon: string; jahr: string;
-  ermaessigung: boolean; zahlung: Zahlung | null; inhaber: string; iban: string; bank: string;
+  vorname: string; nachname: string; strasse: string; ort: string; mail: string; telefon: string;
+  ermaessigung: boolean; zahlung: Zahlung | null; iban: string;
 }
 export interface KursAngaben { nr: string; titel: string; entgelt: string }
 
@@ -17,12 +17,12 @@ export function ibanGueltig(eingabe: string): boolean {
 
 /** Feldnamen im Original. „undefined“ ist dort das Feld für den Titel, „Vorname 2“ heißt c/o. */
 const FELD = {
-  nachname: "Familienname", vorname: "Vorname 1", strasse: "Straße", ort: "PLZ und Ort", telefon: "Telefon", mail: "EMail 1", jahr: "Geburtsjahr",
+  nachname: "Familienname", vorname: "Vorname 1", strasse: "Straße", ort: "PLZ und Ort", telefon: "Telefon", mail: "EMail 1",
   nr: "KursnummerRow1", titel: "Kurstitel  StichwortRow1", entgelt: "Entgelt €Row1", datum: "Datum",
-  inhaber: "Vorname und Name  Firmenbezeichnung", kontoStrasse: "Straße und Hausnummer", kontoOrt: "PLZ und Ort_2", bank: "Kreditinstitut", iban: "IBAN", kontoDatum: "Datum_2",
+  inhaber: "Vorname und Name  Firmenbezeichnung", kontoStrasse: "Straße und Hausnummer", kontoOrt: "PLZ und Ort_2", iban: "IBAN", kontoDatum: "Datum_2",
 } as const;
 const HAKEN = { ermaessigung: "Ich beantrage eine Ermäßigung", sepa: "mit SEPALastschriftmandat", ec: "mit ECKarte", kredit: "mit Kreditkarte", bar: "bar", einmalig: "einmalig" } as const;
-/** Linien für die Unterschriften: Teilnehmer:in, Kontoinhaber:in. */
+/** Linien für die Unterschriften: Teilnehmer:in, Kontoinhaber:in. Beides ist hier dieselbe Person. */
 const UNTERSCHRIFT = ["fill_13", "fill_18"] as const;
 
 type Bild = (text: string, hoehe: number) => Promise<{ png: Uint8Array; breite: number }>;
@@ -45,13 +45,13 @@ export async function fuelleFormular(leer: ArrayBuffer, kurs: KursAngaben, a: An
     }
   };
   const sepa = a.zahlung === "sepa";
-  for (const f of ["nachname", "vorname", "strasse", "ort", "telefon", "mail", "jahr"] as const) await schreibe(FELD[f], a[f].trim());
+  for (const f of ["nachname", "vorname", "strasse", "ort", "telefon", "mail"] as const) await schreibe(FELD[f], a[f].trim());
   await schreibe(FELD.nr, kurs.nr); await schreibe(FELD.titel, kurs.titel); await schreibe(FELD.entgelt, kurs.entgelt); await schreibe(FELD.datum, datum);
   if (a.ermaessigung) form.getCheckBox(HAKEN.ermaessigung).check();
   if (a.zahlung) form.getCheckBox(HAKEN[a.zahlung]).check();
   if (sepa) {
     form.getCheckBox(HAKEN.einmalig).check();
-    await schreibe(FELD.inhaber, a.inhaber.trim()); await schreibe(FELD.kontoStrasse, a.strasse.trim()); await schreibe(FELD.kontoOrt, a.ort.trim()); await schreibe(FELD.bank, a.bank.trim());
+    await schreibe(FELD.inhaber, `${a.vorname.trim()} ${a.nachname.trim()}`); await schreibe(FELD.kontoStrasse, a.strasse.trim()); await schreibe(FELD.kontoOrt, a.ort.trim());
     await schreibe(FELD.iban, a.iban.replace(/\s/g, "").toUpperCase().replace(/(.{4})(?=.)/g, "$1 ")); await schreibe(FELD.kontoDatum, datum);
   }
   const linien = UNTERSCHRIFT.map(kasten);

@@ -33,7 +33,6 @@ export function Rahmen({ children }: { children: ReactNode }) {
       <main id="inhalt" tabIndex={-1}>{children}</main>
       <footer className="fuss">
         <div className="breite fuss-reihe">
-          {t.fuss.name && <p className="fuss-name">{t.fuss.name}</p>}
           <p>{t.fuss.unabhaengig}</p>
           <p>{t.fuss.quelle} (<a href="https://daten.berlin.de/datensaetze/kurse">daten.berlin.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>)</p>
           <p className="fuss-links">

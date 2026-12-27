@@ -1,7 +1,7 @@
 import { Link, createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Anmeldung } from "../components/Anmeldung";
-import { Frist, Icon, Kachel, KursListe, Laden, StandZeile, Ziel } from "../components/Bausteine";
+import { Frist, Icon, Kachel, KursListe, Laden, Runde, StandZeile } from "../components/Bausteine";
 import { Teilen, teile } from "../components/Teilen";
 import type { Klein } from "../components/symbole";
 import { einTag, entscheidung, lageArt, motto, ortKurz, wann, wannText } from "../components/worte";
@@ -54,7 +54,7 @@ function Inhalt({ k, text: [beschreibung, zusatz, ziel] }: { k: Kurs; text: Kurs
   const { t } = useI18n(), [ganz, setGanz] = useState(false), absaetze = [k.unter.length > 110 ? k.unter : "", beschreibung, zusatz].filter(Boolean).join("\n\n"), lang = absaetze.length > 420;
   if (!absaetze) return null;
   return (
-    <section className="inhalt"><h2>{t.kurs.inhalt}</h2>{t.kurs.nurDeutsch && <p className="leise">{t.kurs.nurDeutsch}</p>}
+    <section className="inhalt"><h2>{t.kurs.inhalt}</h2>
       <div id="inhalt-text" className={lang && !ganz ? "inhalt-text kurz" : "inhalt-text"} lang="de">{absaetze.split(/\n{2,}/).map((a, j) => <p key={j}>{a}</p>)}</div>
       {lang && <button type="button" className="textknopf" aria-expanded={ganz} aria-controls="inhalt-text" onClick={() => setGanz(!ganz)}>{ganz ? t.kurs.weniger : t.kurs.mehr}</button>}
       {ziel && t.kurs.zielgruppe[ziel] && <p className="fuer"><Icon n="heart" />{t.kurs.fuer} {t.kurs.zielgruppe[ziel]}</p>}
@@ -92,7 +92,7 @@ function KursDetail({ k, d }: { k: Kurs; d: Daten }) {
         <section className={`mitmachen ${lageArt(k)}`}>
           <h2>{fehlt || k.voll || min ? motto(k, i) : t.kurs.offen}</h2>
           {k.voll ? <p>{t.kurs.vollSatz}</p> : <>
-            {min && <div className="zielkasten"><Ziel k={k} gross /><p><strong>{fehlt ? t.lage.von(k.angemeldet, k.min) : t.lage.frei(k.frei)}</strong>{fehlt && <Frist k={k} heute={d.heute} />}</p></div>}
+            <div className="zielkasten"><Runde k={k} gross /><p><strong>{fehlt ? t.lage.von(k.angemeldet, k.min) : t.lage.frei(k.frei)}</strong>{fehlt && <Frist k={k} heute={d.heute} />}</p></div>
             <p>{fehlt ? (rest > 0 ? t.kurs.erklaerung(k.min, i.datum(entscheidung(k))) : t.kurs.erklaerungBald(k.min)) : min ? t.kurs.geschafftSatz : ""}</p>
             {k.berechtigung && <p className="hinweis">{t.kurs.beratung}</p>}
             <a className="knopf gross" href={kursLink(k.id)} target="_blank" rel="noopener" onClick={() => setGeklickt(true)}>{t.kurs.anmelden}<Icon n="arrow-up-right" /></a>

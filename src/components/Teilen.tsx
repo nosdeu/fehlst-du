@@ -7,7 +7,7 @@ import { berlinTag, mitMindestzahl, schoen, tageBisEntscheidung, type Kurs } fro
 import { useI18n, type I18n } from "../i18n";
 import { Icon } from "./Bausteine";
 import { zeichneBild, type BildAngaben, type Format } from "./bild";
-import { entscheidung, gibWeiter, kursAdresse, motto, teiltext, wann } from "./worte";
+import { entscheidung, gibWeiter, kursAdresse, motto, runde, teiltext, wann } from "./worte";
 import { Zettel } from "./Zettel";
 
 /** Öffnet das Teilen-Menü des Geräts, wenn möglich gleich mit dem Bild. Sonst geht es zum Abschnitt mit allen Wegen. */
@@ -21,7 +21,7 @@ export function Teilen({ k, m, stand }: { k: Kurs; m: Motiv; stand: string }) {
   const [kopiert, setKopiert] = useState(false), [url, setUrl] = useState(""), [nativ, setNativ] = useState(false), [bild, setBild] = useState<{ blob: Blob; url: string } | null>(null);
   const text = teiltext(k, i, stand), [tag, zeit] = wann(k, i), min = mitMindestzahl(k), zeilen = [[tag, zeit].filter(Boolean).join(", "), k.online ? t.liste.online : [k.ort?.[0], BEZIRKE[k.bezirk].name].filter(Boolean).join(", ")];
   const angaben = (): BildAngaben => ({
-    m, frage: t.zettel.titel, titel: schoen(k.name), zeilen, motto: motto(k, i), ziel: min ? { da: Math.min(k.angemeldet, k.min), von: k.min } : null, zielText: min && k.fehlt ? t.lage.von(k.angemeldet, k.min) : t.lage.frei(k.frei),
+    m, frage: t.zettel.titel, titel: schoen(k.name), zeilen, motto: motto(k, i), runde: runde(k, 8), ab: Number(k.id) || 0, du: t.lage.du, zielText: min && k.fehlt ? t.lage.von(k.angemeldet, k.min) : t.lage.frei(k.frei),
     frist: min && k.fehlt && tageBisEntscheidung(k, berlinTag(new Date())) > 0 ? x.entscheidung(i.datum(entscheidung(k))) : "", stand: t.stand.zeile(i.datum(stand), 0).replace(/ \(.*\)$/, ""), url: kursAdresse(k, i).replace(/^https?:\/\//, ""),
   });
   useEffect(() => { setUrl(kursAdresse(k, i)); setNativ(typeof navigator.share === "function"); }, [k, i.sprache]);

@@ -44,3 +44,9 @@ export async function gibWeiter(o: { titel: string; text: string; url: string; b
   }
   try { await navigator.clipboard.writeText(`${o.text}\n${o.url}`); return "kopiert"; } catch { prompt(o.titel, o.url); return "nichts"; }
 }
+
+/** Aufteilung der gezeichneten Runde: Köpfe, „+3“ und Plätze bis zur Mindestzahl. Höchstens drei leere Plätze, damit Menschen zu sehen sind; ist die Mindestzahl erreicht, bleibt einer für dich. */
+export function runde(k: Pick<Kurs, "angemeldet" | "fehlt" | "min" | "max" | "voll">, plaetze: number) {
+  const noetig = mitMindestzahl(k as Kurs) && !k.voll ? k.fehlt : 0, offen = noetig ? Math.min(noetig, 3) : k.voll ? 0 : 1, platz = plaetze - offen, da = Math.max(0, k.angemeldet), koepfe = da > platz ? platz - 1 : da;
+  return { koepfe, mehr: da - koepfe, offen, rest: noetig > 3 ? noetig - 2 : 0 };
+}

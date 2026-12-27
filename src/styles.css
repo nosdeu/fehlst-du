@@ -69,7 +69,6 @@
 body:has(.kursleiste) .menue { display: none; }
 .fuss { margin-top: 3.5rem; padding-bottom: 5.5rem; font-size: 0.92rem; }
 .fuss-reihe { border-top: 1px solid var(--linie); padding-block: 1.6rem 2rem; display: grid; gap: 0.5rem; color: var(--tinte2); }
-.fuss-name { color: var(--tinte); font-weight: 700; }
 .fuss-von { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.6rem; } .fuss-von svg { display: block; height: 3.4rem; width: auto; fill: var(--tinte); }
 .fuss-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
 
@@ -115,6 +114,8 @@ body:has(.kursleiste) .menue { display: none; }
 .held h1 { font-size: clamp(2rem, 10vw, 3.6rem); letter-spacing: -0.045em; line-height: 1.06; color: var(--held-titel); max-width: 80%; }
 .held-satz { font-size: 1.12rem; line-height: 1.45; margin-top: 0.9rem; max-width: 29rem; }
 .menschen { display: none; }
+.held-runde { margin-top: 1.1rem; --d: 2.7rem; --ring: var(--held); } .held-runde .offen { background: var(--grund); border-width: 2.5px; font-size: 0.88rem; }
+.weitersagen .runde { --ring: var(--hauch); --d: 2.7rem; margin-bottom: 0.9rem; } .weitersagen .runde .offen { background: var(--karte); font-size: 0.88rem; }
 .suchfeld { margin-top: 1.3rem; }
 .suchfeld > label { display: block; font-weight: 700; margin-bottom: 0.4rem; }
 .suchfeld-reihe { position: relative; display: flex; align-items: center; background: var(--karte); color: var(--tinte); border: 2px solid var(--teal); border-radius: 3rem; padding: 0.28rem; }
@@ -174,17 +175,20 @@ body:has(.kursleiste) .menue { display: none; }
 .plakat h3 a { text-decoration: none; outline: none; hyphens: auto; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .plakat h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .plakat > p { font-size: 0.95rem; line-height: 1.4; }
-.plakat-ziel { margin-top: auto; } .plakat-ziel p { margin-top: 0.35rem; font-weight: 700; }
-.plakat .ziel .da { background: var(--gk); } .plakat .ziel .offen { background: transparent; border-color: var(--gk); }
+.plakat-ziel { margin-top: auto; } .plakat-ziel p { margin-top: 0.6rem; font-weight: 700; }
+.plakat .runde { --ring: #f6f3ec; } .plakat .runde > svg, .plakat .mehr-koepfe { box-shadow: 0 0 0 2px var(--ring); }
+.plakat .runde .mehr-koepfe { background: #f6f3ec; color: #011d26; } .plakat .runde .offen { background: transparent; border-color: var(--gk); color: var(--gk); }
 .plakat .frist { background: var(--gk); color: var(--g); }
 .plakat-fuss { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.75rem; }
 .plakat .motto { color: inherit; font-size: 0.98rem; } .plakat .karte-teilen { border-color: currentColor; color: inherit; background: transparent; }
 
 /* Das Ziel: ein Feld je Anmeldung */
-.ziel { display: flex; gap: 0.22rem; width: 100%; }
-.ziel i { flex: 1; min-width: 0; height: 0.72rem; border-radius: 0.4rem; background: var(--da); }
-.ziel .offen { background: var(--offen-grund); border: 1.500px dashed var(--offen); }
-.ziel.gross { gap: 0.3rem; } .ziel.gross i { height: 1.35rem; border-radius: 0.6rem; } .ziel.gross .offen { border-width: 2px; }
+.runde { display: flex; align-items: center; padding-left: 0.45rem; --d: 2.35rem; --ring: var(--karte); }
+.runde > * { width: var(--d); height: var(--d); flex: none; margin-left: -0.45rem; border-radius: 50%; box-shadow: 0 0 0 2.5px var(--ring); }
+.runde .mehr-koepfe { display: grid; place-items: center; background: var(--linie); color: var(--tinte); font-size: 0.8rem; font-weight: 700; }
+.runde .offen { margin-left: 0.32rem; box-shadow: none; border: 2px dashed var(--haupt); background: var(--offen-grund); color: var(--haupt-text); display: grid; place-items: center; font-weight: 700; font-size: 0.78rem; }
+.runde.gross { --d: 3.1rem; flex-wrap: wrap; gap: 0.5rem; padding: 0; } .runde.gross > * { margin: 0; box-shadow: none; }
+.runde.gross .mehr-koepfe { font-size: 1rem; } .runde.gross .offen { border-width: 2.5px; font-size: 0.98rem; }
 .motto { font-family: var(--titel); font-weight: 600; font-size: 0.92rem; letter-spacing: -0.03em; line-height: 1.25; color: var(--haupt-text); }
 .frist { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; font-size: 0.88rem; }
 .frist .icon { width: 1rem; height: 1rem; }
@@ -203,7 +207,7 @@ body:has(.kursleiste) .menue { display: none; }
 .kurskarte h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .karte-text p { overflow-wrap: anywhere; font-size: 0.95rem; line-height: 1.35; color: var(--tinte2); }
 .karte-lage { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0.7rem 0.8rem; }
-.karte-lage .ziel { grid-column: 1 / -1; }
+.karte-lage .runde { grid-column: 1 / -1; }
 .karte-lage p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin-top: 0.25rem; font-size: 0.95rem; }
 .kurskarte.steht .motto, .kurskarte.voll .motto { color: var(--tinte); }
 
@@ -247,21 +251,21 @@ body:has(.kursleiste) .menue { display: none; }
 
 /* Anmelden per E-Mail */
 .anmeldung { gap: 0.9rem; scroll-margin-top: 1rem; } .anmeldung h2:focus { outline: none; }
-.sicher { display: flex; gap: 0.6rem; background: var(--gut); color: var(--auf-gut); border-radius: 1rem; padding: 0.7rem 0.9rem; width: 100%; }
-.sicher .icon { margin-top: 0.15rem; }
 .formular { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; width: 100%; justify-items: start; }
 .formular fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; width: 100%; min-width: 0; }
-.formular legend { font-family: var(--titel); font-weight: 500; font-size: 1rem; letter-spacing: -0.02em; margin-bottom: 0.7rem; }
+.formular legend { margin-bottom: 0.9rem; } .formular legend h2 { font-size: 1.25rem; }
 .feld { display: grid; gap: 0.25rem; min-width: 0; } .feld span { font-size: 0.92rem; color: var(--tinte2); }
 .feld input { width: 100%; min-height: 2.9rem; background: var(--grund); border: 1.500px solid var(--rand); border-radius: 0.8rem; padding: 0.4rem 0.8rem; }
 .feld input::placeholder { color: var(--tinte2); opacity: 1; }
 .wege { display: flex; flex-wrap: wrap; gap: 0.5rem; } .wege input { accent-color: var(--haupt); width: 1.1rem; height: 1.1rem; }
 .wege .chip:has(:checked) { border-color: var(--teal); background: var(--hauch); font-weight: 700; }
-.unterschrift { width: 100%; } .unterschrift canvas { display: block; width: 100%; height: 9rem; margin-top: 0.5rem; background: #fbfaf6; border: 2px dashed var(--rand); border-radius: 1rem; touch-action: none; cursor: crosshair; }
+.unterschrift { width: 100%; } .unterschrift canvas { display: block; width: 100%; height: 9rem; margin-bottom: 0.5rem; background: #fbfaf6; border: 2px dashed var(--rand); border-radius: 1rem; touch-action: none; cursor: crosshair; }
 .haken { align-items: flex-start; } .haken input { margin-top: 0.1rem; }
-.abschicken { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: 100%; justify-items: start; }
-.weg { display: grid; gap: 0.5rem; justify-items: start; }
-.adresse { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 1rem; font-weight: 700; overflow-wrap: anywhere; } .adresse .textknopf { font-weight: 500; }
+.fortschritt { display: grid; gap: 0.4rem; width: 100%; font-size: 0.92rem; color: var(--tinte2); } .fortschritt span { display: flex; gap: 0.35rem; }
+.fortschritt i { flex: 1; height: 0.4rem; border-radius: 0.2rem; background: var(--linie); } .fortschritt .da { background: var(--haupt); }
+.plz-ort { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.8rem; }
+.schrittknoepfe { display: flex; gap: 0.6rem; width: 100%; } .schrittknoepfe .knopf[type="submit"] { flex: 1; }
+.adresse { font-weight: 700; overflow-wrap: anywhere; } .nebenwege { display: flex; flex-wrap: wrap; gap: 0.1rem 1.3rem; }
 
 .teilen { padding: 1.4rem 1.2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; scroll-margin-top: 1rem; }
 .teilen-bild { justify-self: center; width: min(100%, 15rem); aspect-ratio: 4 / 5; border-radius: 1.1rem; overflow: hidden; background: var(--g); box-shadow: 0 10px 30px -14px rgb(1 29 38 / 0.45); transform: rotate(-1.500deg); }
@@ -373,6 +377,7 @@ tbody th { font-weight: 700; }
 
 /* Sehr schmale Telefone und stark vergrößerte Schrift */
 @media (max-width: 22rem) {
+  .runde { --d: 2.05rem; } .held-runde { --d: 2.3rem; }
   .kursleiste { padding-inline: 0.75rem; gap: 0.45rem; } .kursleiste .knopf .icon { display: none; }
   .frist { font-size: 0.82rem; }
   .suchfeld .knopf { padding-inline: 0.85rem; } .held::before { transform: scale(0.8); transform-origin: top right; }
@@ -410,7 +415,7 @@ tbody th { font-weight: 700; }
   .held-reihe { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 3.500rem; }
   .held h1 { font-size: clamp(3rem, 5.4vw, 4.3rem); max-width: none; } .held-satz { font-size: 1.3rem; margin-top: 1.2rem; }
   .suchfeld { margin-top: 1.8rem; max-width: 34rem; } .suchfeld input { min-height: 3.3rem; } .suchfeld .knopf { min-height: 3.2rem; padding-inline: 1.6rem; }
-  .menschen { display: block; width: 100%; max-width: 25rem; justify-self: end; }
+  .held-runde { display: none; } .menschen { display: block; width: 100%; max-width: 25rem; justify-self: end; }
   .themen { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.9rem; overflow: visible; margin-inline: 0; padding-inline: 0; } .thema { width: 100%; font-size: 0.98rem; } .thema .kachel { width: 5.8rem; height: 5.8rem; }
   .unterthemen, .fragen { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
   .treffer { padding-top: 2.2rem; } .themenwahl { padding-top: 2.6rem; }
@@ -423,11 +428,12 @@ tbody th { font-weight: 700; }
   .aehnlich { margin-top: 3.4rem; }
 }
 .menschen .mensch { animation: dazu 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; transform-box: fill-box; transform-origin: center; }
+.menschen .rand { fill: var(--grund); }
 .menschen .frei { fill: var(--grund); stroke: var(--haupt); stroke-width: 5; stroke-dasharray: 15 11; stroke-linecap: round; }
 .menschen text { fill: var(--held-titel); font: 600 40px var(--titel); letter-spacing: -0.03em; }
 @keyframes dazu { from { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
-@media (forced-colors: active) { .balken i, .spur i, .legende i, .ziel i { forced-color-adjust: none; } .kachel, .frist, .kurskarte, .plakat, .zielkasten { border: 1px solid; } }
+@media (forced-colors: active) { .balken i, .spur i, .legende i, .runde svg { forced-color-adjust: none; } .kachel, .frist, .kurskarte, .plakat, .zielkasten { border: 1px solid; } }
 @media print {
   :root { color-scheme: light; --grund: #fff; --karte: #fff; --tinte: #011d26; --tinte2: #444; }
   .kopf, .fuss, .filter, .suchfeld, .band, .figur-fuss, .fragen { display: none; }
@@ -440,7 +446,7 @@ tbody th { font-weight: 700; }
   .zettel-kurs { font: 500 27pt/1.18 var(--titel); letter-spacing: -0.03em; margin: 5mm 0 6mm; }
   .zettel-zeile { font-size: 19pt; line-height: 1.35; }
   .zettel-mitte { padding: 11mm 18mm 0; font-size: 21pt; line-height: 1.3; }
-  .zettel .ziel.gross { gap: 2mm; margin-bottom: 7mm; } .zettel .ziel.gross i { height: 11mm; border-radius: 4mm; background: #013a4b; } .zettel .ziel.gross .offen { background: #f8e9d2; border: 0.900mm dashed #ad731b; }
+  .zettel .runde.gross { --d: 17mm; gap: 2.500mm; margin-bottom: 7mm; flex-wrap: nowrap; } .zettel .runde.gross .offen { border: 0.900mm dashed #7f0946; background: #f8e9d2; color: #7f0946; font-size: 14pt; } .zettel .runde .mehr-koepfe { background: #ddd6ca; font-size: 14pt; }
   .zettel-mitte strong { display: block; font: 600 25pt/1.2 var(--titel); letter-spacing: -0.03em; color: #7f0946; margin-bottom: 2mm; }
   .zettel-fuss { display: grid; grid-template-columns: 46mm 1fr; gap: 9mm; align-items: center; padding: 9mm 18mm 14mm; }
   .zettel-scan { font: 500 19pt/1.2 var(--titel); }
