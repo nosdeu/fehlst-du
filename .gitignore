@@ -1,0 +1,10 @@
+node_modules
+dist
+.output
+.nitro
+.tanstack
+.wrangler
+*.local
+.env
+.DS_Store
+.claude

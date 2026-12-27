@@ -1,0 +1,111 @@
+/** Deutsch ist die Ausgangssprache. en.ts und es.ts müssen dieselben Schlüssel haben (prüft TypeScript). */
+const pers = (n: number) => (n === 1 ? "eine Person" : `${n} Personen`);
+const Pers = (n: number) => (n === 1 ? "Eine Person" : `${n} Personen`);
+
+export const de = {
+  sprache: "Deutsch",
+  meta: {
+    titel: "Fehlst du? Berliner VHS-Kurse, denen fast niemand mehr fehlt",
+    beschreibung: "Viele Kurse an Berlins Volkshochschulen fallen aus, weil am Ende eine Person fehlt. Finde sie, melde dich an oder sag es weiter. Aus offenen Daten.",
+    teilen: "Einem Kurs fehlt noch jemand. Vielleicht du?",
+  },
+  nav: { start: "Kurse finden", statistik: "Statistik", methode: "Daten und Methode", impressum: "Impressum und Datenschutz", inhalt: "Zum Inhalt springen", sprachwahl: "Sprache", haupt: "Hauptmenü" },
+  fuss: {
+    unabhaengig: "Unabhängiges Projekt mit offenen Daten. Kein Angebot des Landes Berlin oder der Volkshochschulen.",
+    von: "Gebaut von", quelle: "Kursdaten: Servicezentrum der Berliner Volkshochschulen", code: "Quellcode",
+  },
+  stand: {
+    zeile: (d: string, tage: number) => `Datenstand: ${d}${tage < 1 ? " (heute)" : tage === 1 ? " (gestern)" : ` (vor ${tage} Tagen)`}`,
+    alt: "Seitdem kann sich etwas geändert haben. Die Seite der Volkshochschule zeigt den aktuellen Stand.",
+  },
+  laden: { laeuft: "Kurse werden geladen …", fehler: "Die Kursdaten konnten nicht geladen werden.", nochmal: "Noch einmal versuchen", ohneJs: "Suche und Statistik brauchen JavaScript. Alle Kurse findest du auch auf der Seite der Berliner Volkshochschulen." },
+  start: {
+    titel: "Fehlst du?",
+    satz: (n: number | null) => `${n === null ? "Hunderten" : n} Kursen an Berlins Volkshochschulen fehlt gerade genau eine Person. Kommt niemand dazu, können sie ausfallen.`,
+    satz2: "Vielleicht bist du diese Person. Oder du kennst sie.",
+    du: "du?",
+    kreis: "Ein Stuhlkreis aus acht Stühlen. Sieben sind besetzt, einer ist frei.",
+    suche: "Was möchtest du lernen?", platzhalter: "z. B. Yoga abends Pankow", suchen: "Suchen", leeren: "Suche leeren",
+    beispiele: "Probier zum Beispiel", beispielListe: ["Spanisch Anfänger", "Nähen am Wochenende", "Kochen", "Töpfern", "Excel online"],
+  },
+  filter: {
+    titel: "Eingrenzen", knapp: "Denen 1 bis 3 fehlen", alle: "Alle Kurse", zeige: "Welche Kurse?", bezirk: "Bezirk", alleBezirke: "Ganz Berlin", tag: "Tag", alleTage: "Jeder Tag", wochenende: "Wochenende",
+    zeit: "Uhrzeit", alleZeiten: "Jede Uhrzeit", morgens: "Vormittags (vor 12 Uhr)", nachmittags: "Nachmittags (12 bis 17 Uhr)", abends: "Abends (ab 17 Uhr)",
+    format: "Format", alleFormate: "Vor Ort und online", ort: "Vor Ort", online: "Online", barrierefrei: "Barrierefreier Zugang", bildungszeit: "Bildungszeit", zuruecksetzen: "Filter zurücksetzen",
+    verstanden: "Verstanden als", statt: (a: string, b: string) => `${b} (statt „${a}“)`,
+  },
+  liste: {
+    anzahl: (n: string, eins: boolean) => (eins ? "1 Kurs" : `${n} Kurse`),
+    leer: "Dazu haben wir nichts gefunden.", leerTipp: "Versuch es mit einem kürzeren Wort oder nimm einen Filter weg.", leerKnapp: "Kein passender Kurs, dem gerade 1 bis 3 Personen fehlen.", zeigAlle: "In allen Kursen suchen",
+    mehr: "Mehr Kurse zeigen", online: "Online",
+  },
+  lage: {
+    fehlt: (n: number) => `${Pers(n)} fehl${n === 1 ? "t" : "en"} noch`, fehlte: (n: number, d: string) => `Am ${d} fehlte${n === 1 ? "" : "n"} noch ${pers(n)}`,
+    dabei: (n: number) => (n === 0 ? "Noch niemand angemeldet" : n === 1 ? "Eine Person ist schon dabei" : `${n} sind schon dabei`),
+    steht: "Mindestzahl erreicht", voll: "Ausgebucht", ohneMin: "Keine Mindestzahl",
+    frei: (n: number) => (n === 1 ? "Noch 1 Platz frei" : `Noch ${n} Plätze frei`),
+    plaetze: (a: number, m: number) => `${a} von mindestens ${m} Personen angemeldet`,
+    tage: (n: number) => (n === 1 ? "Noch 1 Tag" : `Noch ${n} Tage`), jetzt: "Jetzt zählt es",
+  },
+  kurs: {
+    zurueck: "Zurück zur Suche", geschafft: "Geschafft!", geschafftSatz: "Der Kurs hat seine Mindestzahl erreicht.", vollSatz: "Alle Plätze sind belegt. Diese Kurse sind ähnlich und haben noch Platz.",
+    bis: (d: string) => `bis zum ${d}. Etwa eine Woche vor Beginn entscheiden Volkshochschulen meist, ob ein Kurs stattfindet.`,
+    knappVorher: "Der Kurs beginnt in weniger als acht Tagen. In dieser Zeit entscheiden Volkshochschulen meist, ob er stattfindet.",
+    anmelden: "Zur Anmeldung bei der VHS", anmeldenHinweis: "Du verlässt diese Seite. Anmeldung und Bezahlung laufen nur dort.",
+    beratung: "Für diesen Kurs brauchst du meist vorher eine Beratung oder eine Berechtigung. Frag bei der Volkshochschule nach.",
+    wann: "Wann", wo: "Wo", preis: "Preis", nummer: "Kursnummer", plaetze: "Plätze", zugang: "Zugang", barrierefrei: "Barrierefrei laut VHS", nichtBarrierefrei: "Nicht als barrierefrei gekennzeichnet", bildungszeit: "Als Bildungszeit gekennzeichnet",
+    termine: (n: number) => (n === 1 ? "1 Termin" : `${n} Termine`), ab: "ab", kostenlos: "Kostenlos", ermaessigt: (p: string) => `ermäßigt ${p}`,
+    plaetzeText: (a: number, min: number, max: number) => `${a} angemeldet, mindestens ${min}, höchstens ${max}`, ueberbucht: (a: number, max: number) => `${a} angemeldet bei ${max} Plätzen`,
+    aehnlich: "Ähnliche Kurse", aehnlichHinweis: "Gleiches Thema und ähnlicher Zeitraum. Kurse, denen fast niemand mehr fehlt, stehen oben.", km: (s: string) => `${s} km entfernt`,
+    weg: "Diesen Kurs gibt es in den Daten nicht mehr.", wegSatz: "Er hat vielleicht schon begonnen oder wurde aus dem Programm genommen. Ob ein Kurs abgesagt wurde, steht nicht in den offenen Daten.", offiziell: "Auf der Seite der VHS nachsehen", andere: "Andere Kurse finden",
+  },
+  teilen: {
+    titel: "Sag es weiter", satz: "Ein Kurs kommt selten durch Werbung zustande. Meistens fragt jemand jemanden.",
+    rolle: "Wer schreibt?", angemeldet: "Ich bin schon angemeldet", tipp: "Ich gebe nur einen Tipp",
+    text: (o: { wir: boolean; dabei: number; fehlt: number; kurs: string; tage: number; stand: string }) =>
+      `${o.dabei === 0 ? `Für den Kurs „${o.kurs}“ werden noch ${pers(o.fehlt)} gesucht.` : `${o.wir ? (o.dabei === 1 ? "Ich bin angemeldet" : `Wir sind ${o.dabei}`) : o.dabei === 1 ? "Eine Person ist schon dabei" : `${o.dabei} sind schon dabei`}, ${pers(o.fehlt)} fehl${o.fehlt === 1 ? "t" : "en"} noch, damit der Kurs „${o.kurs}“ stattfindet.`}${o.tage > 0 ? ` ${o.tage === 1 ? "Noch 1 Tag" : `Noch ${o.tage} Tage`}.` : ""} ${o.wir ? "Kommst du mit" : "Wäre das was für dich"}, oder kennst du jemanden? (Stand ${o.stand})`,
+    vorschau: "Dein Text", senden: "Teilen", kopieren: "Text kopieren", kopiert: "Kopiert", mail: "E-Mail", bild: "Bild speichern", zettel: "Abreißzettel drucken", betreff: (k: string) => `Fehlst du? ${k}`,
+    zettelSatz: "Für Hausflur, Bibliothek, Kita oder Späti.",
+  },
+  zettel: { fehlt: (n: number) => `${Pers(n)} fehl${n === 1 ? "t" : "en"} noch`, dabei: (n: number) => (n === 0 ? "Dieser Kurs sucht noch Leute." : n === 1 ? "Eine Person ist schon dabei." : `${n} sind schon dabei.`), stand: (d: string) => `Stand ${d}. Aktuelle Zahl und Anmeldung über den Code.`, hinweis: "Unabhängiges Projekt mit offenen Daten der Berliner Volkshochschulen." },
+  statistik: {
+    titel: "Was Berlin lernen will, und was daran hängt",
+    satz: "Alle Zahlen gelten für kommende Kurse mit einer Mindestzahl. Triff eine Auswahl, alles darunter rechnet mit.",
+    zeitraum: "Beginn in den nächsten", tage: (n: number) => (n === 182 ? "6 Monaten" : `${n} Tagen`), csv: "Als CSV laden", tabelle: "Als Tabelle", alsCsvKurse: "Alle Kurse dieser Auswahl als CSV laden", zuWenig: "Für diese Auswahl gibt es zu wenige Kurse.",
+    w: { titel: "Was bewirken ein paar Menschen?", regler: "Neue Anmeldungen", satz: (n: string) => `Wenn sich ${n} Menschen dort anmelden, wo am wenigsten fehlen,`, kurse: "Kurse erreichen ihre Mindestzahl", dabei: "bereits Angemeldete behalten ihren Kurs", stunden: "Kursstunden finden statt", hinweis: "Rechenbeispiel: Die Kurse mit den kleinsten Lücken werden zuerst aufgefüllt." },
+    kz: { kurse: "Kurse mit Mindestzahl", unter: "noch unter der Mindestzahl", eine: "davon brauchen nur noch eine Person", wartende: "Anmeldungen in Kursen, die noch wackeln", voll: "sind ausgebucht" },
+    v: { titel: "Den meisten wackelnden Kursen fehlt nicht viel", satz: (a: string, b: string) => `Bei ${a} von ${b} Kursen unter der Mindestzahl fehlen höchstens drei Personen.`, x: "Fehlende Personen", y: "Kurse", mehr: "10+" },
+    t: { titel: "Wo Plätze fehlen und wo Menschen", satz: (a: string, ap: string, b: string, bp: string) => `${a}: ${ap} der Kurse sind ausgebucht. ${b}: ${bp} liegen noch unter der Mindestzahl.`, unter: "Unter der Mindestzahl", voll: "Ausgebucht", thema: "Thema", kurse: "Kurse", hinweis: "Themen mit mindestens 15 Kursen. Der Rest zu 100 % hat die Mindestzahl erreicht und noch Plätze frei." },
+    s: { titel: "In welchen Wochen es eng wird", satz: (w: string, n: string) => `In der Woche ab ${w} beginnen ${n} Kurse, denen noch jemand fehlt.`, steht: "Mindestzahl erreicht", knapp: "1 bis 3 fehlen", weit: "4 oder mehr fehlen", woche: "Woche ab" },
+    h: { titel: "Wann Kurse voll werden", satz: (t: string, z: string, p: string) => `Am besten belegt: ${t}, ${z} (${p}).`, zeiten: ["bis 12 Uhr", "12 bis 15 Uhr", "15 bis 17 Uhr", "17 bis 19 Uhr", "ab 19 Uhr"], legende: "Belegte Plätze", hinweis: "Felder mit weniger als 15 Kursen sind leer. Kurse an mehreren Tagen zählen an jedem Tag.", kurse: (n: string) => `${n} Kurse`, wenig: "zu wenige Kurse" },
+    b: { titel: "Wie viel Kurs auf wie viele Menschen kommt", satz: (a: string, x: string, b: string, y: string) => `Am dichtesten ist das Angebot in ${a} (${x} Kurse je 10.000 Menschen), am dünnsten in ${b} (${y}).`, dichte: "Kurse je 10.000 Einwohner:innen", unter: "Anteil unter der Mindestzahl", hinweis: "Kein Leistungsvergleich: Die Bezirke öffnen die Anmeldung zu verschiedenen Zeiten und setzen Mindestzahlen unterschiedlich. Onlinekurse zählen beim anbietenden Bezirk.", eineSpalte: "Eine Person fehlt" },
+    l: { titel: "Je näher der Beginn, desto voller", satz: (a: string, b: string) => `Kurse, die in zwei Wochen beginnen, sind im Schnitt zu ${a} belegt. Bei Kursen, die erst in zehn Wochen beginnen, sind es ${b}.`, x: "Wochen bis zum Beginn", y: "Belegte Plätze", hinweis: "Querschnitt von heute über alle Kurse, kein Verlauf einzelner Kurse. Wochen mit weniger als 15 Kursen fehlen.", woche: (n: number) => (n === 1 ? "In 1 Woche" : `In ${n} Wochen`) },
+    k: { titel: "Haben sie es geschafft?", satz: (n: string, e: string, d: string) => `Seit dem ${d} haben wir ${n} Kurse, die anfangs unter der Mindestzahl lagen, mindestens vier Wochen oder bis zum Beginn beobachtet. ${e} davon haben sie erreicht.`, gruppe: "Fehlten anfangs", personen: (g: string) => (g === "1" ? "1 Person" : `${g} Personen`), erreicht: "Mindestzahl erreicht", beobachtet: "Kurse beobachtet", weg: "nicht mehr in den Daten", hinweis: (n: number, bezirk: string, p: string) => `Grundlage: ${n} Datenstände. ${n < 10 ? "Das ist ein Anfang, noch kein Ergebnis. " : ""}${bezirk ? `${p} der beobachteten Kurse stammen aus ${bezirk}, weil dieser Bezirk sein Programm sehr früh veröffentlicht. ` : ""}Ob eine Anmeldung über diese Seite kam, wissen wir nicht, und wir messen es auch nicht. „Nicht mehr in den Daten“ heißt nicht automatisch abgesagt.`, liste: "Zuletzt über der Mindestzahl", fest: "Dieser Teil gilt für ganz Berlin und ändert sich nicht mit der Auswahl oben." },
+  },
+  methode: {
+    titel: "Daten und Methode", satz: "Welche Daten wir nutzen, wie wir rechnen und was die Zahlen nicht verraten.",
+    quellen: "Quellen", name: "Datensatz", geber: "Herausgeber", lizenz: "Lizenz", wofuer: "Wofür",
+    q1: "Alle Kurse, Termine, Orte, Plätze", q2: "Erkennt anerkannte Bildungszeit-Kurse", q3: "Einwohnerzahl je Bezirk, aus Blöcken summiert",
+    abschnitte: [
+      ["Die wichtigste Entdeckung", ["Das Feld „aktuelle_teilnehmerzahl“ klingt nach Anmeldungen. Es enthält aber die freien Plätze. Wer das übersieht, hält leere Kurse für volle.", "Drei Gründe sprechen dafür: Kurse, die erst in Monaten beginnen, haben fast immer hohe Werte. Zwischen Juli und Dezember 2026 sank der Wert bei 592 von 745 verglichenen Kursen und stieg nur bei 18. Und bei 33 Stichproben passte er zu den freien Plätzen auf der Seite der Volkshochschulen.", "Eine schriftliche Bestätigung der Volkshochschulen steht noch aus."]],
+      ["So rechnen wir", ["Angemeldet = Höchstzahl minus freie Plätze.", "Es fehlen = Mindestzahl minus Angemeldete. Nur Kurse mit einer Mindest- und Höchstzahl über 1 zählen mit.", "Der Countdown endet sieben Tage vor Kursbeginn. Das ist unsere Annahme: Volkshochschulen entscheiden meist in der letzten Woche."]],
+      ["Was die Zahlen nicht verraten", ["Unter der Mindestzahl heißt: Der Kurs kann ausfallen. Es heißt nicht, dass er ausfällt. Manche Kurse finden trotzdem statt.", "Absagen stehen nicht in den Daten. Verschwindet ein Kurs, kennen wir den Grund nicht.", "Die Datei soll täglich erscheinen, war bei unseren Stichproben aber manchmal Tage oder Wochen alt. Deshalb steht der Datenstand überall dabei."]],
+      ["Wie die Seite aktuell bleibt", ["Ein Skript fragt mehrmals am Tag, ob es eine neue Datei gibt. Nur dann wird sie geladen, geprüft und verkleinert. Wirkt die neue Datei fehlerhaft, bleibt die alte mit ihrem Datum stehen.", "Es wird keine Website ausgelesen und niemand muss etwas von Hand eintragen."]],
+      ["Die Suche", ["Die Suche läuft komplett in deinem Browser. Sie verzeiht Tippfehler, kennt Synonyme und versteht Niveau, Bezirk, Tag und Uhrzeit, auch auf Englisch und Spanisch. Sie arbeitet mit festen Regeln, ohne KI."]],
+      ["Namen lassen wir weg", ["Die Originaldatei nennt Lehrende und Kontaktpersonen. Wir übernehmen diese Angaben nicht und entfernen Namen von Lehrenden auch aus Kurstiteln."]],
+      ["Einsatz von KI", ["Claude (Anthropic) hat bei Recherche, Programmierung und Texten geholfen. Im laufenden Betrieb wird keine KI eingesetzt. Verantwortlich für Inhalt und Zahlen ist nosDeu."]],
+    ] as [string, string[]][],
+    frische: "Wie alt war die Datei?", frischeSatz: "Alter der Kursdatei an sechs Tagen, an denen wir sie oder eine archivierte Kopie geprüft haben.", geprueft: "Geprüft am", alter: "Alter der Datei",
+    frischeWerte: [["2021-09-19", "unter 1 Stunde"], ["2023-01-28", "etwa 1 Stunde"], ["2024-10-31", "23 Tage"], ["2026-06-09", "8 Tage"], ["2026-07-20", "unter 1 Stunde"], ["2026-12-27", "6 Tage"]] as [string, string][],
+    nutzen: "Weiterverwenden", nutzenSatz: "Code unter MIT-Lizenz, Texte und Grafiken unter CC BY 4.0. Die aufbereiteten Daten kannst du direkt laden:",
+    dateien: [["kurse.json", "Alle kommenden Kurse, kompakt"], ["verlauf.json", "Entwicklung über die Zeit"], ["status.json", "Datenstand und Prüfbericht"]] as [string, string][],
+  },
+  impressum: {
+    titel: "Impressum und Datenschutz", angaben: "Angaben zum Anbieter", steuer: "Steuernummer (CIF)", register: "Register", kontakt: "Kontakt", mehr: "Vollständiges Impressum (Spanisch)",
+    verh: "Verhältnis zum Land Berlin", verhText: "„Fehlst du?“ ist ein unabhängiges Projekt für den Open-Data-Ideenwettbewerb Berlin 2026/27. Es ist kein Angebot des Landes Berlin oder der Berliner Volkshochschulen. Für Kurse, Preise und Anmeldungen gelten allein die Angaben der Volkshochschulen.",
+    ds: "Datenschutz", dsText: ["Diese Seite setzt keine Cookies, misst keine Besuche und hat keine Konten. Schriften und Skripte kommen vom selben Server.", "Was du suchst, bleibt in deinem Browser. Deine Suche steht in der Adresszeile, damit du sie als Link weitergeben kannst.", "Beim Aufruf verarbeitet der Hoster (Lovable) technisch notwendige Verbindungsdaten wie die IP-Adresse, um die Seite auszuliefern.", "Teilst du einen Kurs über WhatsApp oder E-Mail, gelten ab dann die Regeln dieses Dienstes. Vor deinem Klick wird nichts dorthin übertragen."],
+    bf: "Barrierefreiheit", bfText: "Wir wollen, dass alle diese Seite nutzen können: mit Tastatur, Screenreader und starker Vergrößerung. Jedes Diagramm gibt es auch als Tabelle. Wenn etwas nicht klappt, schreib uns.",
+  },
+  fehler404: { titel: "Hier fehlt etwas.", satz: "Diesmal bist es nicht du. Die Seite gibt es nicht.", zurueck: "Zur Startseite" },
+};
+export type Texte = typeof de;

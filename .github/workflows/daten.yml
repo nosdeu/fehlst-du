@@ -1,0 +1,58 @@
+name: Daten erneuern
+
+# Holt mehrmals am Tag die offenen Kursdaten. Hat sich nichts geändert, endet der Lauf nach einer kleinen Anfrage.
+# Das Ergebnis liegt im Zweig „daten“ (immer genau ein Commit, damit das Repository klein bleibt).
+on:
+  schedule:
+    - cron: "23 4,7,10,13,16,19 * * *" # UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: daten
+  cancel-in-progress: false
+
+jobs:
+  daten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Bisherigen Stand holen
+        run: |
+          if git fetch --depth 1 origin daten; then
+            git worktree add --detach zweig FETCH_HEAD
+          else
+            git worktree add --detach zweig HEAD
+            git -C zweig rm -rqf .
+            cp public/daten/*.json daten-zustand/beobachtung.json zweig/
+          fi
+
+      - name: Daten holen, prüfen, aufbereiten
+        run: node scripts/daten.mjs --ziel zweig --zustand zweig
+
+      - name: Veröffentlichen, falls neu
+        run: |
+          cd zweig
+          git add -A
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$(git write-tree)" -m "Stand $(node -p 'JSON.parse(require("fs").readFileSync("status.json","utf8")).stand')")
+          cd ..
+          git push --force origin "$commit:refs/heads/daten"
+
+      # GitHub schaltet Zeitpläne in öffentlichen Repositorys nach 60 Tagen ohne Aktivität ab. Dieser Aufruf hält ihn wach.
+      - name: Zeitplan aktiv halten
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daten.yml/enable"

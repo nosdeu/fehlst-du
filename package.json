@@ -1,0 +1,40 @@
+{
+  "name": "fehlst-du",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Welchem Berliner VHS-Kurs fehlt nur noch eine Person? Offene Daten, offen erklärt.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite dev --port 8080",
+    "build": "vite build",
+    "preview": "NITRO_PRESET=node-server vite build && node .output/server/index.mjs",
+    "daten": "node scripts/daten.mjs",
+    "test": "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@lovable.dev/vite-tanstack-config": "^2.32.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "nitro": "^3.0.26122300",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vite-tsconfig-paths": "^6.1.1"
+  }
+}

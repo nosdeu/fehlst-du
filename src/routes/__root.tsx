@@ -1,0 +1,22 @@
+import { HeadContent, Scripts, createRootRoute, useParams } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { spracheAus } from "../i18n";
+import css from "../styles.css?url";
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { name: "theme-color", content: "#c30f2a" }],
+    links: [{ rel: "stylesheet", href: css }, { rel: "icon", href: "/icon.svg", type: "image/svg+xml" }],
+  }),
+  shellComponent: Dokument,
+});
+
+function Dokument({ children }: { children: ReactNode }) {
+  const { lang } = useParams({ strict: false }) as { lang?: string };
+  return (
+    <html lang={spracheAus(lang)}>
+      <head><HeadContent /></head>
+      <body>{children}<Scripts /></body>
+    </html>
+  );
+}
