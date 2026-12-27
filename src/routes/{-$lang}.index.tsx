@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Bild, Icon, KursListe, Laden, PlakatListe, StandZeile, TeilenKnopf, Wahl } from "../components/Bausteine";
+import { Bild, Icon, KursListe, Laden, PlakatListe, Reihe, StandZeile, TeilenKnopf, Wahl } from "../components/Bausteine";
 import { BEZIRKE } from "../lib/bezirke";
 import { useKurse, useVerlauf, type Daten } from "../lib/daten";
 import { auswahl, dringend } from "../lib/dringend";
@@ -46,6 +46,7 @@ function Start() {
           <div className="held-text">
             <h1>{t.start.titel}</h1>
             <p className="held-satz">{t.start.satz(eine)}</p>
+            <Reihe n={6} klasse="held-runde" />
             <form className="suchfeld" role="search" onSubmit={(e) => { e.preventDefault(); los(); }}>
               <label htmlFor="suche">{t.start.suche}</label>
               <div className="suchfeld-reihe">
@@ -62,7 +63,7 @@ function Start() {
       <div className="breite">
         {!eingabe.trim() && <Themenwahl s={s} setze={setze} />}
         {z.lage === "da" ? <Ergebnis d={z.daten} s={s} q={spaet} setze={setze} leere={() => { setEingabe(""); navigate({ search: {}, replace: true, resetScroll: false }); }} /> : <Laden z={z} />}
-        <section className="weitersagen"><div><h2>{t.start.weiter}</h2><p>{t.start.weiterSatz}</p></div><TeilenKnopf klasse="knopf" text={t.meta.teilen}>{t.start.weiterKnopf}</TeilenKnopf></section>
+        <section className="weitersagen"><div><Reihe n={4} ab={4} /><h2>{t.start.weiter}</h2><p>{t.start.weiterSatz}</p></div><TeilenKnopf klasse="knopf" text={t.meta.teilen}>{t.start.weiterKnopf}</TeilenKnopf></section>
       </div>
     </>
   );
@@ -73,7 +74,7 @@ function Menschen() {
   const { t } = useI18n(), k: [x: number, y: number, r: number][] = [[92, 92, 62], [216, 62, 50], [322, 112, 56], [70, 220, 48], [334, 232, 54], [118, 326, 54], [232, 338, 47], [334, 342, 44]];
   return (
     <svg className="menschen" viewBox="0 0 400 400" aria-hidden="true">
-      {k.map(([x, y, r], i) => <g key={i} className="mensch" style={{ animationDelay: `${i * 60}ms` }}><use href={`#kopf-${i}`} x={x - r} y={y - r} width={2 * r} height={2 * r} /></g>)}
+      {k.map(([x, y, r], i) => <g key={i} className="mensch" style={{ animationDelay: `${i * 60}ms` }}><circle className="rand" cx={x} cy={y} r={r + 5} /><use href={`#kopf-${i}`} x={x - r} y={y - r} width={2 * r} height={2 * r} /></g>)}
       <circle className="frei" cx="202" cy="206" r="70" /><text x="202" y="206" dy="0.34em" textAnchor="middle">{t.lage.du}</text>
     </svg>
   );

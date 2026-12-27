@@ -1,13 +1,13 @@
 # Fehlst du?
 
-**Mit dir klappt’s: Kurse an Berlins Volkshochschulen, denen nur noch wenige Anmeldungen genügen.**
+**Mit dir klappt’s: Kurse an Berlins Volkshochschulen, die nur noch auf wenige Leute warten.**
 
-Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst können sie ausfallen. „Fehlst du?“ zeigt mit offenen Daten, welche Kurse fast geschafft sind, und macht es leicht, mitzumachen oder jemanden mitzubringen. Die Seite gibt es auf Deutsch, Englisch und Spanisch.
+Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst können sie ausfallen. „Fehlst du?“ zeigt mit offenen Daten, welche Kurse fast geschafft sind, und macht es leicht, mitzumachen oder jemanden mitzubringen. Die Seite gibt es auch auf Englisch und Spanisch.
 
 - **Suchen:** verzeiht Tippfehler, kennt Synonyme, versteht Niveau, Bezirk, Tag und Uhrzeit („Joga abends Pankow“)
-- **Gemeinsam schaffen:** Jeder Kurs zeigt sein Ziel wie eine Mitmachaktion: wie viele dabei sind, wie viele Anmeldungen genügen, wie viel Zeit bleibt
+- **Gemeinsam schaffen:** Jeder Kurs zeigt seine Runde: gezeichnete Gesichter für alle, die dabei sind, ein freier Platz für dich, dazu die Zeit, die noch bleibt
 - **Weitersagen:** per WhatsApp, Text, Bild, Story oder Aushang mit QR-Code, geteilte Links zeigen gleich den Kurs
-- **Anmelden ohne Konto:** das offizielle Formular der Volkshochschulen am Handy ausfüllen, unterschreiben und per E-Mail schicken. Das PDF entsteht im Browser, die Angaben erreichen unseren Server nicht
+- **Dabei sein ohne Konto:** in drei oder vier kurzen Schritten das offizielle Formular der Volkshochschulen ausfüllen, mit dem Finger unterschreiben und per E-Mail schicken. Das PDF entsteht im Browser, die Angaben erreichen unseren Server nicht
 - **Ausweichen:** Ist ein Kurs voll, erscheinen ähnliche Kurse mit freien Plätzen
 - **Verstehen:** Statistik zu Themen, Wochen, Uhrzeiten und Bezirken, jede Grafik auch als Tabelle und CSV
 

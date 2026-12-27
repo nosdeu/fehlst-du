@@ -36,7 +36,7 @@ async function leeresFormular() {
   for (const n of ["Ich beantrage eine Ermäßigung", "mit SEPALastschriftmandat", "mit ECKarte", "mit Kreditkarte", "bar", "einmalig"]) form.createCheckBox(n).addToPage(seite, { x: 40, y: (y -= 26), width: 12, height: 12 });
   return (await pdf.save()).buffer as ArrayBuffer;
 }
-const wer: Angaben = { vorname: "Erika", nachname: "Mustermann", strasse: "Beispielweg 1", ort: "10405 Berlin", mail: "test@example.org", telefon: "030 0000000", jahr: "", ermaessigung: false, zahlung: "sepa", inhaber: "Erika Mustermann", iban: "de89370400440532013000", bank: "Testbank" };
+const wer: Angaben = { vorname: "Erika", nachname: "Mustermann", strasse: "Beispielweg 1", ort: "10405 Berlin", mail: "test@example.org", telefon: "030 0000000", ermaessigung: false, zahlung: "sepa", iban: "de89370400440532013000" };
 const kurs = { nr: "Mi1-001", titel: "Ein sehr langer Kurstitel, der in kein Feld der Welt passt, auch nicht in ein besonders breites Feld", entgelt: "59,40" };
 /** 1 × 1 Pixel */
 const punkt = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"));
@@ -44,7 +44,7 @@ const punkt = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAA
 test("Das Formular bekommt Angaben, Kurs und Lastschrift, ohne Unterschrift bleibt es änderbar", async () => {
   const bilder: string[] = [], bild = async (t: string) => { bilder.push(t); return { png: punkt, breite: 20 }; };
   const form = (await PDFDocument.load(await fuelleFormular(await leeresFormular(), kurs, wer, null, "27.12.2026", bild))).getForm(), text = (n: string) => form.getTextField(n).getText();
-  assert.equal(text("Familienname"), "Mustermann"); assert.equal(text("KursnummerRow1"), "Mi1-001"); assert.equal(text("Datum"), "27.12.2026");
+  assert.equal(text("Familienname"), "Mustermann"); assert.equal(text("Vorname und Name  Firmenbezeichnung"), "Erika Mustermann"); assert.equal(text("KursnummerRow1"), "Mi1-001"); assert.equal(text("Datum"), "27.12.2026");
   assert.equal(text("IBAN"), "DE89 3704 0044 0532 0130 00"); assert.match(text("Kurstitel  StichwortRow1")!, /…$/);
   assert.ok(form.getCheckBox("mit SEPALastschriftmandat").isChecked()); assert.ok(form.getCheckBox("einmalig").isChecked()); assert.ok(!form.getCheckBox("bar").isChecked());
   assert.deepEqual(bilder, []);

@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { ALT_AB_TAGEN, type Zustand } from "../lib/daten";
 import { DRINGEND_TAGE } from "../lib/dringend";
 import { motiv, type Motiv } from "../lib/gruppen";
-import { mitMindestzahl, schoen, tageBisEntscheidung, type Kurs } from "../lib/kurs";
+import { schoen, tageBisEntscheidung, type Kurs } from "../lib/kurs";
 import { useI18n } from "../i18n";
 import { KOEPFE, kopf } from "./koepfe";
 import { GROSS, KLEIN, type Gross, type Klein } from "./symbole";
-import { fristText, gibWeiter, kursAdresse, lageArt, motto, ortKurz, teiltext, wannText } from "./worte";
+import { fristText, gibWeiter, kursAdresse, lageArt, motto, ortKurz, runde, teiltext, wannText } from "./worte";
 
 export const Icon = ({ n }: { n: Klein }) => <svg className="icon" viewBox="0 0 256 256" aria-hidden="true"><path d={KLEIN[n]} /></svg>;
 export const Bild = ({ n }: { n: Gross }) => <svg className="bild" viewBox="0 0 256 256" aria-hidden="true"><path d={GROSS[n][0]} className="bild-grund" /><path d={GROSS[n][1]} /></svg>;
@@ -32,10 +32,23 @@ export function Laden({ z }: { z: Zustand<unknown> }) {
   return null;
 }
 
-/** Das Ziel vor Augen: ein Feld je Anmeldung bis zur Mindestzahl. Große Kurse werden auf zwölf Felder verkleinert. */
-export function Ziel({ k, gross }: { k: Kurs; gross?: boolean }) {
-  const n = k.min <= 14 ? k.min : 12, da = !k.fehlt ? n : k.min <= 14 ? Math.max(0, k.angemeldet) : Math.min(n - 1, Math.floor((k.angemeldet / k.min) * n));
-  return <span className={gross ? "ziel gross" : "ziel"} aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < da ? "da" : "offen"} />)}</span>;
+const Kopf = ({ i }: { i: number }) => <svg viewBox="0 0 64 64"><use href={`#kopf-${i % KOEPFE}`} /></svg>;
+/** Ein paar Menschen und ein freier Platz, zum Beispiel unter der Überschrift. */
+export const Reihe = ({ n, ab = 0, klasse = "" }: { n: number; ab?: number; klasse?: string }) => {
+  const { t } = useI18n();
+  return <span className={`runde ${klasse}`} aria-hidden="true">{Array.from({ length: n }, (_, i) => <Kopf key={i} i={ab + i} />)}<span className="offen">{t.lage.du}</span></span>;
+};
+
+/** Wer schon dabei ist und welche Plätze bis zum Start frei sind. Die Köpfe sind gezeichnet, nicht echt. */
+export function Runde({ k, gross }: { k: Kurs; gross?: boolean }) {
+  const { t } = useI18n(), { koepfe, mehr, offen, rest } = runde(k, gross ? 9 : k.fehlt > 1 ? 6 : 7), ab = Number(k.id) % KOEPFE || 0;
+  return (
+    <span className={gross ? "runde gross" : "runde"} aria-hidden="true">
+      {Array.from({ length: koepfe }, (_, i) => <Kopf key={i} i={ab + i} />)}
+      {mehr > 0 && <span className="mehr-koepfe">+{mehr}</span>}
+      {Array.from({ length: offen }, (_, i) => <span key={i} className="offen">{!i ? t.lage.du : i === offen - 1 && rest ? `+${rest}` : ""}</span>)}
+    </span>
+  );
 }
 export const Frist = ({ k, heute }: { k: Kurs; heute: string }) => {
   const i = useI18n(), rest = tageBisEntscheidung(k, heute);
@@ -54,7 +67,7 @@ export function KursListe({ kurse, heute, stand, zusatz }: { kurse: Kurs[]; heut
   return (
     <ul className="kursliste">
       {kurse.map((k) => {
-        const m = motiv(k), art = lageArt(k), min = mitMindestzahl(k);
+        const m = motiv(k), art = lageArt(k);
         return (
           <li key={k.id} className={`kurskarte ${art} g-${m.gruppe.id}`}>
             <Kachel m={m} />
@@ -64,7 +77,7 @@ export function KursListe({ kurse, heute, stand, zusatz }: { kurse: Kurs[]; heut
               <p>{ortKurz(k, i)}, {k.preis ? i.euro(k.preis) : t.kurs.kostenlos}{zusatz?.(k)}</p>
             </div>
             <div className="karte-lage">
-              {min && !k.voll && <Ziel k={k} />}
+              {!k.voll && <Runde k={k} />}
               <div><strong className="motto">{motto(k, i)}</strong>
                 <p>{art === "fehlt" ? <><span>{t.lage.von(k.angemeldet, k.min)}</span><Frist k={k} heute={heute} /></> : !k.voll && <span>{t.lage.frei(k.frei)}</span>}</p></div>
               {!k.voll && <KarteTeilen k={k} stand={stand} />}
@@ -88,7 +101,7 @@ export function PlakatListe({ kurse, heute, stand }: { kurse: Kurs[]; heute: str
             <div className="plakat-kopf"><Kachel m={m} gross /><Frist k={k} heute={heute} /></div>
             <h3><Link to="/{-$lang}/kurs/$id" params={{ lang: i.lang, id: k.id }} lang="de">{schoen(k.name)}</Link></h3>
             <p>{wannText(k, i)}<br />{ortKurz(k, i)}, {k.preis ? i.euro(k.preis) : t.kurs.kostenlos}</p>
-            <div className="plakat-ziel"><Ziel k={k} /><p>{t.lage.von(k.angemeldet, k.min)}</p></div>
+            <div className="plakat-ziel"><Runde k={k} /><p>{t.lage.von(k.angemeldet, k.min)}</p></div>
             <div className="plakat-fuss"><strong className="motto">{motto(k, i)}</strong><KarteTeilen k={k} stand={stand} /></div>
           </li>
         );

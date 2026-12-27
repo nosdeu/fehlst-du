@@ -1,17 +1,19 @@
 import type { Motiv } from "../lib/gruppen";
+import { KOEPFE, kopfDatei } from "./koepfe";
 import { GROSS } from "./symbole";
 
 const TITEL = "'Unbounded Variable', sans-serif", TEXT = "'Apfel Grotezk', sans-serif";
-const TINTE = "#011d26", TINTE2 = "#4b5d61", PAPIER = "#fbfaf6", BEERE = "#7f0946", GOLD = "#ad731b", GOLDHELL = "#f8e9d2", TEAL = "#013a4b";
+const TINTE = "#011d26", TINTE2 = "#4b5d61", PAPIER = "#fbfaf6", BEERE = "#7f0946", GOLDHELL = "#f8e9d2", GRAU = "#ddd6ca";
+const ladeKopf = (i: number) => new Promise<HTMLImageElement>((f, r) => { const b = new Image(); b.onload = () => f(b); b.onerror = r; b.src = kopfDatei(i % KOEPFE); });
 /** Beitrag im Hochformat oder Vollbild für Storys; dort bleiben oben und unten die Bedienleisten frei. */
 export const FORMATE = { beitrag: [1080, 1350, 0], story: [1080, 1920, 270] } as const;
 export type Format = keyof typeof FORMATE;
-export interface BildAngaben { m: Motiv; frage: string; titel: string; zeilen: string[]; motto: string; stand: string; ziel: { da: number; von: number } | null; zielText: string; frist: string; url: string }
+export interface BildAngaben { m: Motiv; frage: string; titel: string; zeilen: string[]; motto: string; stand: string; runde: { koepfe: number; mehr: number; offen: number; rest: number }; ab: number; du: string; zielText: string; frist: string; url: string }
 
 /** Zeichnet das Bild zum Weitergeben im Browser; es wird nichts hochgeladen. */
 export async function zeichneBild(o: BildAngaben, format: Format = "beitrag"): Promise<Blob> {
   const [B, H, oben] = FORMATE[format], R = 72, c = document.createElement("canvas"); c.width = B; c.height = H;
-  await Promise.all([document.fonts.load(`500 60px ${TITEL}`), document.fonts.load(`600 60px ${TITEL}`), document.fonts.load(`500 40px ${TEXT}`), document.fonts.load(`700 40px ${TEXT}`)]);
+  const [koepfe] = await Promise.all([Promise.all(Array.from({ length: o.runde.koepfe }, (_, j) => ladeKopf(o.ab + j))), document.fonts.load(`500 60px ${TITEL}`), document.fonts.load(`600 60px ${TITEL}`), document.fonts.load(`500 40px ${TEXT}`), document.fonts.load(`700 40px ${TEXT}`)]);
   const x = c.getContext("2d")!, { hell, kraft } = o.m.gruppe;
   const text = (s: string, px: number, py: number, schrift: string, farbe: string = TINTE) => { x.font = schrift; x.fillStyle = farbe; x.fillText(s, px, py); };
   const umbruch = (s: string, schrift: string, breite: number, max: number) => {
@@ -32,19 +34,20 @@ export async function zeichneBild(o: BildAngaben, format: Format = "beitrag"): P
   // Karte: Kurs, Ziel, Aufruf
   const ky0 = oben + 400, kh = 780; kasten(R - 24, ky0, B - 2 * R + 48, kh, 64, PAPIER);
   const L = R + 36, innen = B - 2 * L; let y = ky0 + 104;
+  // Der Titel darf so hoch werden, dass Zeit und Ort noch über die Runde passen
   let g = 58, zeilen = umbruch(o.titel, `500 ${g}px ${TITEL}`, innen, 9);
-  while ((zeilen.length > 3 || zeilen.some((z) => { x.font = `500 ${g}px ${TITEL}`; return x.measureText(z).width > innen; })) && g > 40) { g -= 3; zeilen = umbruch(o.titel, `500 ${g}px ${TITEL}`, innen, 9); }
+  while ((zeilen.length > 4 || zeilen.length * g * 1.24 > 194 || zeilen.some((z) => { x.font = `500 ${g}px ${TITEL}`; return x.measureText(z).width > innen; })) && g > 38) { g -= 2; zeilen = umbruch(o.titel, `500 ${g}px ${TITEL}`, innen, 9); }
   for (const z of umbruch(o.titel, `500 ${g}px ${TITEL}`, innen, 4)) { text(z, L, y, `500 ${g}px ${TITEL}`); y += g * 1.24; }
   y += 8; for (const z of o.zeilen) { text(umbruch(z, `500 37px ${TEXT}`, innen, 1)[0], L, y, `500 37px ${TEXT}`, TINTE2); y += 52; }
 
-  const zy = ky0 + kh - 330;
-  if (o.ziel) {
-    const { da, von } = o.ziel, n = von <= 14 ? von : 12, voll = von <= 14 ? da : Math.min(n - 1, Math.floor((da / von) * n)), l = 12, b = (innen - l * (n - 1)) / n, h = 56;
-    for (let j = 0; j < n; j++) {
-      const px = L + j * (b + l);
-      if (j < voll) kasten(px, zy, b, h, Math.min(20, b / 2), TEAL);
-      else { x.beginPath(); x.roundRect(px + 3, zy + 3, b - 6, h - 6, Math.min(18, b / 2)); x.fillStyle = GOLDHELL; x.fill(); x.setLineDash([11, 8]); x.lineWidth = 5; x.strokeStyle = GOLD; x.stroke(); x.setLineDash([]); }
-    }
+  // Die Runde: wer dabei ist und welche Plätze bis zum Start frei sind
+  const zy = ky0 + kh - 330, { mehr, offen, rest } = o.runde, n = koepfe.length + (mehr ? 1 : 0) + offen, D = 116, weit = Math.min(D - 14, (innen - D - 26 * offen) / Math.max(1, n - 1)), mitte = zy - 8; let px = L;
+  const scheibe = (farbe: string, inhalt: string, schrift: string, f2: string) => { kreis(px + D / 2, mitte, D / 2 + 6, PAPIER); kreis(px + D / 2, mitte, D / 2, farbe); x.textAlign = "center"; text(inhalt, px + D / 2, mitte + 14, schrift, f2); x.textAlign = "left"; };
+  for (const b of koepfe) { kreis(px + D / 2, mitte, D / 2 + 6, PAPIER); x.drawImage(b, px, mitte - D / 2, D, D); px += weit; }
+  if (mehr) { scheibe(GRAU, `+${mehr}`, `700 38px ${TEXT}`, TINTE); px += weit; }
+  for (let j = 0; j < offen; j++) {
+    if (j || n > offen) px += 26; kreis(px + D / 2, mitte, D / 2 + 6, PAPIER); x.beginPath(); x.arc(px + D / 2, mitte, D / 2 - 3, 0, 7); x.fillStyle = GOLDHELL; x.fill(); x.setLineDash([14, 10]); x.lineWidth = 6; x.strokeStyle = BEERE; x.stroke(); x.setLineDash([]);
+    const inhalt = !j ? o.du : j === offen - 1 && rest ? `+${rest}` : ""; if (inhalt) { x.textAlign = "center"; text(inhalt, px + D / 2, mitte + 13, `700 38px ${TEXT}`, BEERE); x.textAlign = "left"; } px += weit;
   }
   text(o.zielText, L, zy + 108, `700 40px ${TEXT}`);
   if (o.frist) { x.textAlign = "right"; x.font = `700 40px ${TEXT}`; const platz = innen - x.measureText(o.zielText).width - 30; let f = 34; do x.font = `500 ${f}px ${TEXT}`; while (x.measureText(o.frist).width > platz && (f -= 1) > 22); text(o.frist, L + innen, zy + 107, x.font, TINTE2); x.textAlign = "left"; }
