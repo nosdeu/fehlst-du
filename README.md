@@ -5,7 +5,9 @@
 Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst können sie ausfallen. „Fehlst du?“ zeigt mit offenen Daten, welche Kurse fast geschafft sind, und macht es leicht, mitzumachen oder jemanden mitzubringen. Die Seite gibt es auf Deutsch, Englisch und Spanisch.
 
 - **Suchen:** verzeiht Tippfehler, kennt Synonyme, versteht Niveau, Bezirk, Tag und Uhrzeit („Joga abends Pankow“)
-- **Weitersagen:** per WhatsApp, Text, Bild oder Aushang mit QR-Code, geteilte Links zeigen gleich den Kurs
+- **Gemeinsam schaffen:** Jeder Kurs zeigt sein Ziel wie eine Mitmachaktion: wie viele dabei sind, wie viele Anmeldungen genügen, wie viel Zeit bleibt
+- **Weitersagen:** per WhatsApp, Text, Bild, Story oder Aushang mit QR-Code, geteilte Links zeigen gleich den Kurs
+- **Anmelden ohne Konto:** das offizielle Formular der Volkshochschulen am Handy ausfüllen, unterschreiben und per E-Mail schicken. Das PDF entsteht im Browser, die Angaben erreichen unseren Server nicht
 - **Ausweichen:** Ist ein Kurs voll, erscheinen ähnliche Kurse mit freien Plätzen
 - **Verstehen:** Statistik zu Themen, Wochen, Uhrzeiten und Bezirken, jede Grafik auch als Tabelle und CSV
 
@@ -29,9 +31,10 @@ Die Seite läuft dann auf http://localhost:8080. Eine Kopie der Daten liegt bei,
 | Befehl | Zweck |
 |---|---|
 | `npm run daten` | Neue Kursdaten holen. Hat sich nichts geändert, endet das Skript nach einer kleinen Anfrage. |
-| `npm test` | Tests für Aufbereitung, Suche, Statistik und Übersetzungen |
+| `npm test` | Tests für Aufbereitung, Suche, Statistik, Anmeldeformular und Übersetzungen |
 | `npm run typecheck` | Typen prüfen |
 | `npm run build` | Produktionsfassung bauen (für Lovable) |
+| `npm run build:dev` | Entwicklungsfassung bauen. Lovable braucht diesen Befehl für die Vorschau, ohne ihn scheitert der Import. |
 | `npm run preview` | Produktionsfassung bauen und lokal auf http://localhost:3000 ansehen |
 
 ## Datenquellen
@@ -42,14 +45,14 @@ Die Seite läuft dann auf http://localhost:8080. Eine Kopie der Daten liegt bei,
 | [Suche nach anerkannten Veranstaltungen (Bildungszeit)](https://daten.berlin.de/datensaetze/simple_search_wwwberlindesenarbeitweiterbildungbildungszeitsuche) | Senatsverwaltung für Arbeit, Soziales, Gleichstellung, Integration, Vielfalt und Antidiskriminierung | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.de) | Anerkannte Bildungszeit-Kurse |
 | [Einwohnerdichte 2025 (Umweltatlas)](https://daten.berlin.de/datensaetze/einwohnerdichte-2025-umweltatlas-wfs-b2654f6b) | Amt für Statistik Berlin-Brandenburg | [CC BY 3.0 DE](https://creativecommons.org/licenses/by/3.0/de/) | Einwohnerzahl je Bezirk |
 
-Die Daten wurden ausgewählt, zusammengefasst und umgerechnet. Namen von Lehrenden und Kontaktdaten übernehmen wir nicht. Aufbau der erzeugten Dateien: [DATEN.md](DATEN.md).
+Die Daten wurden ausgewählt, zusammengefasst und umgerechnet. Namen von Lehrenden entfernt ein Programm, soweit es sie erkennen kann. Von den Kontaktdaten übernehmen wir nur die allgemeine Adresse der jeweiligen Volkshochschule. Aufbau der erzeugten Dateien: [DATEN.md](DATEN.md).
 
 **Achtung beim Nachnutzen:** Das Feld `aktuelle_teilnehmerzahl` enthält die *freien Plätze*, nicht die Anmeldungen. Belege stehen auf der Seite „Daten und Methode“. Eine schriftliche Bestätigung der Volkshochschulen steht noch aus.
 
 ## So bleibt die Seite aktuell
 
 1. [`daten.yml`](.github/workflows/daten.yml) läuft sechsmal am Tag auf GitHub und fragt, ob es eine neue Datei gibt.
-2. Nur dann lädt [`scripts/daten.mjs`](scripts/daten.mjs) die rund 76 MB, prüft sie und schreibt daraus knapp 3 MB.
+2. Nur dann lädt [`scripts/daten.mjs`](scripts/daten.mjs) die rund 76 MB, prüft sie und schreibt daraus knapp 3 MB für die Kursliste und 100 kleine Dateien mit den Beschreibungen. Davon lädt die Kursseite nur die eine, die sie braucht.
 3. Das Ergebnis liegt im Zweig `daten`. Er hat immer genau einen Commit, damit das Repository klein bleibt.
 4. Die Website holt die Dateien von dort und merkt sie sich zehn Minuten. Klappt das nicht, nutzt sie die mitgelieferte Kopie und zeigt deren Datum.
 
@@ -87,9 +90,9 @@ Die Seite läuft auch bei jedem anderen Anbieter, der TanStack Start unterstütz
 scripts/          Daten holen, prüfen, aufbereiten (nur Node, keine Pakete)
 public/daten/     Mitgelieferte Kopie der aufbereiteten Daten
 daten-zustand/    Beobachtung über die Zeit, Startwert für den Zweig „daten“
-src/lib/          Suche, ähnliche Kurse, Statistik (ohne Oberfläche, getestet)
+src/lib/          Suche, ähnliche Kurse, Statistik, Anmeldeformular (ohne Oberfläche, getestet)
 src/i18n/         Texte in drei Sprachen
-src/routes/       Seiten
+src/routes/       Seiten. Unter api/: Kursdaten und das leere Anmeldeformular weiterreichen
 src/config.ts     Alles, was man für eine eigene Kopie anpassen muss
 ```
 
@@ -103,8 +106,11 @@ Claude (Anthropic) hat bei Recherche, Programmierung, Texten und Übersetzung ge
 
 - Code: [MIT](LICENSE)
 - Texte, Grafiken und aufbereitete Daten: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), „Fehlst du? / nosDeu“. Für die Ausgangsdaten gelten die Lizenzen oben.
-- Schriften: Atkinson Hyperlegible Next und Space Grotesk, [SIL Open Font License 1.1](https://openfontlicense.org)
+- Schriften: Unbounded und Apfel Grotezk, [SIL Open Font License 1.1](https://openfontlicense.org)
+- Bibliotheken im Browser: React, TanStack Start, [pdf-lib](https://pdf-lib.js.org) und qrcode-generator, alle MIT
 - Symbole: [Phosphor Icons](https://phosphoricons.com), MIT
 - Gesichter: selbst gezeichnet, sie zeigen keine echten Teilnehmenden
+- **Nicht unter diesen Lizenzen:** das Logo von nosDeu (`src/components/logo.ts`). Wer eine eigene Kopie veröffentlicht, ersetzt es bitte.
+- Das Anmeldeformular gehört den Berliner Volkshochschulen. Es liegt nicht in diesem Repository, die Seite lädt es von berlin.de.
 
 Gebaut von [nosDeu](https://nosdeu.com).

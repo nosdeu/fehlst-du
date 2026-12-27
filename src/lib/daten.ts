@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { berlinTag, entpacke, tageZwischen, type Kurs, type KurseDatei } from "./kurs";
+import { berlinTag, entpacke, tageZwischen, type Kontakt, type Kurs, type KurseDatei } from "./kurs";
 import { baueIndex, type Index } from "./suche";
 import { themaIndex } from "./themen";
 
@@ -10,7 +10,9 @@ export interface Verlauf {
   schwerpunkt: { bezirk: number; anteil: number };
   erreicht: { id: string; name: string; bezirk: number; fehlte: number; beginn: string }[];
 }
-export interface Daten { kurse: Kurs[]; index: Index; stand: string; heute: string; alter: number }
+export interface Daten { kurse: Kurs[]; index: Index; kontakt: (Kontakt | null)[]; stand: string; heute: string; alter: number }
+/** Beschreibung, Zusatzinformation, Zielgruppe */
+export type KursText = [beschreibung: string, zusatz: string, zielgruppe: string];
 
 /** Erst der frische Stand über den eigenen Server, sonst die mitgelieferte Kopie. */
 async function json<T>(name: string): Promise<T> {
@@ -33,9 +35,21 @@ function einmal<T>(name: string, lade: () => Promise<T>): Promise<T> {
 const ladeKurse = () => einmal("kurse", async (): Promise<Daten> => {
   const d = await json<KurseDatei>("kurse.json");
   const heute = berlinTag(new Date()), kurse = entpacke(d, themaIndex);
-  return { kurse, index: baueIndex(kurse), stand: d.stand, heute, alter: Math.max(0, tageZwischen(berlinTag(new Date(d.stand)), heute)) };
+  return { kurse, index: baueIndex(kurse), kontakt: d.kontakt ?? [], stand: d.stand, heute, alter: Math.max(0, tageZwischen(berlinTag(new Date(d.stand)), heute)) };
 });
 const ladeVerlauf = () => einmal("verlauf", () => json<Verlauf>("verlauf.json"));
+
+/** Beschreibungen liegen in 100 kleinen Dateien, damit eine Kursseite nur rund 60 kB nachlädt. Ohne Datei bleibt der Abschnitt weg. */
+export function useKursText(id: string): KursText | null {
+  const [t, setz] = useState<KursText | null>(null);
+  useEffect(() => {
+    let da = true; setz(null);
+    const datei = `texte-${id.slice(-2).padStart(2, "0")}.json`;
+    einmal(datei, () => json<{ texte: Record<string, KursText> }>(datei)).then((d) => da && setz(d.texte[id] ?? null), () => {});
+    return () => { da = false; };
+  }, [id]);
+  return t;
+}
 
 export type Zustand<T> = { lage: "laedt" } | { lage: "fehler"; nochmal: () => void } | { lage: "da"; daten: T };
 

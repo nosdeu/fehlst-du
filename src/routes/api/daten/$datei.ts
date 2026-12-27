@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PROJEKT } from "../../../config";
 
-const ERLAUBT = new Set(["kurse.json", "verlauf.json", "status.json"]);
+const ERLAUBT = /^(kurse|verlauf|status|texte-\d\d)\.json$/;
 
 /**
  * Reicht die frischen Dateien aus dem Zweig „daten“ durch. So spricht der Browser der Besucher:innen
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/daten/$datei")({
   server: {
     handlers: {
       GET: async ({ params }) => {
-        if (!ERLAUBT.has(params.datei)) return new Response("Nicht gefunden", { status: 404 });
+        if (!ERLAUBT.test(params.datei)) return new Response("Nicht gefunden", { status: 404 });
         const ersatz = () => new Response(null, { status: 302, headers: { location: `/daten/${params.datei}` } });
         if (!PROJEKT.datenUrl) return ersatz();
         try {

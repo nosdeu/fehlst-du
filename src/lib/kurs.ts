@@ -16,7 +16,11 @@ export type Zeile = [
 /** Name, Straße, PLZ, Breite, Länge */
 export type Ort = [name: string, strasse: string, plz: string, lat: number | null, lon: number | null];
 
-export interface KurseDatei { version: 1; stand: string; felder: readonly string[]; orte: Ort[]; tags: string[]; kurse: Zeile[] }
+/** Allgemeine Adresse einer Volkshochschule, nie eine Person. Telefon und Website können leer sein. */
+export type Kontakt = [mail: string, telefon: string, web: string];
+
+/** „kontakt“ gibt es ab Version 3, Reihenfolge wie in bezirke.ts. */
+export interface KurseDatei { version: number; stand: string; felder: readonly string[]; orte: Ort[]; tags: string[]; kontakt?: (Kontakt | null)[]; kurse: Zeile[] }
 
 export interface Kurs {
   id: string; nr: string; name: string; unter: string; bezirk: number; thema: number; art: string;

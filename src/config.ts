@@ -12,6 +12,10 @@ export const PROJEKT = {
   datenUrl: (import.meta.env.VITE_DATEN_URL as string | undefined) ?? "https://raw.githubusercontent.com/nosdeu/fehlst-du/daten",
 };
 
+/** Offizielles Anmeldeformular aller Berliner Volkshochschulen und ihre Geschäftsbedingungen, verlinkt auf https://www.berlin.de/vhs/hilfe/ */
+export const FORMULAR_URL = "https://www.berlin.de/vhs/hilfe/29102024_anmeldeformular_vhs_berlin-alle-ausfuellbar.pdf";
+export const AGB_URL = "https://www.berlin.de/vhs/service/geschaeftsbedingungen/";
+
 /** Angaben fürs Impressum, übernommen aus https://nosdeu.com/legal/aviso-legal */
 export const BETREIBER = {
   name: "nosDeu",

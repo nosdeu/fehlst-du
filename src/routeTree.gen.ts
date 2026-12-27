@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char123LangChar125RouteImport } from './routes/{-$lang}'
+import { Route as ApiFormularRouteImport } from './routes/api/formular'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}.index'
 import { Route as Char123LangChar125ImpressumRouteImport } from './routes/{-$lang}.impressum'
 import { Route as Char123LangChar125MethodeRouteImport } from './routes/{-$lang}.methode'
@@ -20,6 +21,11 @@ import { Route as Char123LangChar125KursIdRouteImport } from './routes/{-$lang}.
 const Char123LangChar125Route = Char123LangChar125RouteImport.update({
   id: '/{-$lang}',
   path: '/{-$lang}',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFormularRoute = ApiFormularRouteImport.update({
+  id: '/api/formular',
+  path: '/api/formular',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
@@ -59,6 +65,7 @@ const Char123LangChar125KursIdRoute =
 
 export interface FileRoutesByFullPath {
   '/{-$lang}': typeof Char123LangChar125RouteWithChildren
+  '/api/formular': typeof ApiFormularRoute
   '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
   '/{-$lang}/methode': typeof Char123LangChar125MethodeRoute
   '/{-$lang}/statistik': typeof Char123LangChar125StatistikRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/kurs/$id': typeof Char123LangChar125KursIdRoute
 }
 export interface FileRoutesByTo {
+  '/api/formular': typeof ApiFormularRoute
   '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
   '/{-$lang}/methode': typeof Char123LangChar125MethodeRoute
   '/{-$lang}/statistik': typeof Char123LangChar125StatistikRoute
@@ -77,6 +85,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$lang}': typeof Char123LangChar125RouteWithChildren
+  '/api/formular': typeof ApiFormularRoute
   '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
   '/{-$lang}/methode': typeof Char123LangChar125MethodeRoute
   '/{-$lang}/statistik': typeof Char123LangChar125StatistikRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/{-$lang}'
+    | '/api/formular'
     | '/{-$lang}/impressum'
     | '/{-$lang}/methode'
     | '/{-$lang}/statistik'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/kurs/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/api/formular'
     | '/{-$lang}/impressum'
     | '/{-$lang}/methode'
     | '/{-$lang}/statistik'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/{-$lang}'
+    | '/api/formular'
     | '/{-$lang}/impressum'
     | '/{-$lang}/methode'
     | '/{-$lang}/statistik'
@@ -115,6 +127,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   Char123LangChar125Route: typeof Char123LangChar125RouteWithChildren
+  ApiFormularRoute: typeof ApiFormularRoute
   ApiDatenDateiRoute: typeof ApiDatenDateiRoute
 }
 
@@ -125,6 +138,13 @@ declare module '@tanstack/react-router' {
       path: '/{-$lang}'
       fullPath: '/{-$lang}'
       preLoaderRoute: typeof Char123LangChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/formular': {
+      id: '/api/formular'
+      path: '/api/formular'
+      fullPath: '/api/formular'
+      preLoaderRoute: typeof ApiFormularRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$lang}/': {
@@ -193,6 +213,7 @@ const Char123LangChar125RouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   Char123LangChar125Route: Char123LangChar125RouteWithChildren,
+  ApiFormularRoute: ApiFormularRoute,
   ApiDatenDateiRoute: ApiDatenDateiRoute,
 }
 export const routeTree = rootRouteImport
