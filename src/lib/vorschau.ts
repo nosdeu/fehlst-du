@@ -5,14 +5,15 @@ import { themaIndex } from "./themen.ts";
 export interface Vorschau { name: string; thema: number; bezirk: number; online: boolean; beginn: string; ende: string; tage: number; von: number; bis: number; angemeldet: number; fehlt: number; voll: boolean; stand: string }
 
 const FRISCH = 600_000;
-let speicher: { zeit: number; text: Promise<string> } | null = null;
-function lade(basis: string): Promise<string> {
-  if (!speicher || Date.now() - speicher.zeit > FRISCH) {
-    const text = fetch(`${basis.replace(/\/$/, "")}/kurse.json`, { signal: AbortSignal.timeout(2500) }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); });
-    text.catch(() => { speicher = null; });
-    speicher = { zeit: Date.now(), text };
-  }
-  return speicher.text;
+/** Nur der fertige Text, nie ein laufender Abruf: Der gehört beim Hoster zu einer einzelnen Anfrage, und andere würden daran hängen bleiben. */
+let speicher: { zeit: number; text: string } | null = null;
+async function lade(basis: string): Promise<string> {
+  if (speicher && Date.now() - speicher.zeit <= FRISCH) return speicher.text;
+  const r = await fetch(`${basis.replace(/\/$/, "")}/kurse.json`, { signal: AbortSignal.timeout(2500) });
+  if (!r.ok) throw new Error(String(r.status));
+  const text = await r.text();
+  speicher = { zeit: Date.now(), text };
+  return text;
 }
 
 /** Liest nur die eine Zeile, statt die ganze Datei zu zerlegen. Klappt etwas nicht, gilt die allgemeine Vorschau. */

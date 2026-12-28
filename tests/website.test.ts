@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ohneAnhang } from "../src/lib/adresse.ts";
+import { mitUtm, ohneAnhang } from "../src/lib/adresse.ts";
 import { de } from "../src/i18n/de.ts";
 import { en } from "../src/i18n/en.ts";
 import { es } from "../src/i18n/es.ts";
@@ -46,6 +46,11 @@ test("Alle drei Sprachen sind vollständig", () => {
 test("Geteilte Links behalten die Suche, aber keine fremden Kennungen", () => {
   assert.equal(ohneAnhang("https://a.test/es?q=yoga&fbclid=abc&bezirk=2&utm_source=x#treffer"), "https://a.test/es?q=yoga&bezirk=2");
   assert.equal(ohneAnhang("https://a.test/?__lovable_token=geheim"), "https://a.test/"); assert.equal(ohneAnhang("https://a.test/statistik?frage=wochen"), "https://a.test/statistik?frage=wochen");
+});
+
+test("Links zu nosDeu tragen ihre Herkunft", () => {
+  assert.equal(mitUtm("https://nosdeu.com", "header"), "https://nosdeu.com/?utm_source=fehlst-du&utm_medium=referral&utm_campaign=fehlst-du&utm_content=header");
+  assert.equal(mitUtm("https://nosdeu.com/legal/aviso-legal", "impressum"), "https://nosdeu.com/legal/aviso-legal?utm_source=fehlst-du&utm_medium=referral&utm_campaign=fehlst-du&utm_content=impressum");
 });
 
 test("Volle Kurse finden nur Kurse mit genau demselben Titel, in denen noch jemand gebraucht wird", () => {

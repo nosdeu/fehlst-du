@@ -106,7 +106,7 @@ function Wochen({ ks, d }: { ks: Kurs[]; d: Daten }) {
   );
 }
 
-const STUFEN = ["#d5efeb", "#a6dcd5", "#6ec3ba", "#36a59b", "#0b7a72", "#08504b"];
+const STUFEN = ["#dcedf4", "#b3dbe4", "#83c6cf", "#4aa5bb", "#027ca1", "#013a4b"];
 function Zeiten({ ks }: { ks: Kurs[] }) {
   const { t, prozent, wochentag, zahl } = useI18n(), s = t.statistik.h, x = jeZeit(ks), alle = x.flatMap((r, i) => r.map((c, j) => ({ ...c, i, j }))).filter((c) => c.kurse >= 15), top = [...alle].sort((a, b) => b.belegung - a.belegung)[0];
   if (!top) return null;
@@ -115,7 +115,7 @@ function Zeiten({ ks }: { ks: Kurs[] }) {
     <Figur titel={s.titel} satz={s.satz(wochentag(top.j, "long"), s.zeiten[top.i], prozent(top.belegung))} hinweis={s.hinweis} datei="wochentag-uhrzeit" kopf={["", ...[0, 1, 2, 3, 4, 5, 6].map((j) => wochentag(j))]} zeilen={x.map((r, i) => [s.zeiten[i], ...r.map((c) => (c.kurse >= 15 ? prozent(c.belegung) : "–"))])}>
       <table className="waerme"><thead><tr><td />{[0, 1, 2, 3, 4, 5, 6].map((j) => <th key={j} scope="col">{wochentag(j)}</th>)}</tr></thead>
         <tbody>{x.map((r, i) => <tr key={i}><th scope="row">{s.zeiten[i]}</th>{r.map((c, j) => c.kurse >= 15
-          ? <td key={j} title={`${wochentag(j, "long")}, ${s.zeiten[i]}: ${s.kurse(zahl(c.kurse))}`} style={{ background: STUFEN[stufe(c.belegung)], color: stufe(c.belegung) >= 4 ? "#fff" : "#10201f" }}>{Math.round(c.belegung * 100)}<span className="einheit"> %</span></td>
+          ? <td key={j} title={`${wochentag(j, "long")}, ${s.zeiten[i]}: ${s.kurse(zahl(c.kurse))}`} style={{ background: STUFEN[stufe(c.belegung)], color: stufe(c.belegung) >= 4 ? "#fff" : "#011d26" }}>{Math.round(c.belegung * 100)}<span className="einheit"> %</span></td>
           : <td key={j} className="ohne"><span className="nur-vorlesen">{s.wenig}</span></td>)}</tr>)}</tbody></table>
       <p className="skala" aria-hidden="true">{s.legende}: {prozent(min)} {STUFEN.map((f) => <i key={f} style={{ background: f }} />)} {prozent(max)}</p>
     </Figur>

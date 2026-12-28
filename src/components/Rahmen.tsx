@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { BETREIBER, PROJEKT } from "../config";
 import { SPRACHEN, TEXTE, useI18n } from "../i18n";
+import { mitUtm } from "../lib/adresse";
 import { Icon, KopfVorrat } from "./Bausteine";
 import { LOGO } from "./logo";
 
@@ -17,7 +18,10 @@ export function Rahmen({ children }: { children: ReactNode }) {
       <KopfVorrat />
       <header className="kopf">
         <div className="breite kopf-reihe">
-          <Link to="/{-$lang}" params={{ lang }} className="marke" aria-label={`Fehlst du? ${n.start}`}><Marke /><span lang="de">Fehlst du?</span></Link>
+          <div className="marke-reihe">
+            <Link to="/{-$lang}" params={{ lang }} className="marke" aria-label={`Fehlst du? ${n.start}`}><Marke /><span lang="de">Fehlst du?</span></Link>
+            <a className="marke-von" lang="en" href={mitUtm(BETREIBER.web, "header")}>by {BETREIBER.name}</a>
+          </div>
           <nav aria-label={n.haupt} className="menue">
             <Link to="/{-$lang}" params={{ lang }} className={aufKurs ? "aktiv" : undefined} activeOptions={{ exact: true, includeSearch: false }}><Icon n="magnifying-glass" />{n.kurz[0]}</Link>
             <Link to="/{-$lang}/statistik" params={{ lang }} activeOptions={{ includeSearch: false }}><Icon n="chart-bar" />{n.kurz[1]}</Link>
@@ -38,8 +42,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <p className="fuss-links">
             <Link to="/{-$lang}/impressum" params={{ lang }}>{n.impressum}</Link>
             {PROJEKT.repo && <a href={PROJEKT.repo}>{t.fuss.code}</a>}
-            </p>
-          <p className="fuss-von"><span>{t.fuss.von}</span><a href={BETREIBER.web} aria-label={BETREIBER.name}><svg viewBox={LOGO.rahmen} aria-hidden="true">{LOGO.pfade.map((d) => <path key={d} d={d} />)}</svg></a></p>
+          </p>
+          <p className="fuss-von"><span>{t.fuss.von}</span><a href={mitUtm(BETREIBER.web, "footer")} aria-label={BETREIBER.name}><svg viewBox={LOGO.rahmen} aria-hidden="true">{LOGO.pfade.map((d) => <path key={d} d={d} />)}</svg></a></p>
         </div>
       </footer>
     </>

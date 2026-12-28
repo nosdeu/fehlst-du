@@ -64,7 +64,8 @@ function Inhalt({ k, text: [beschreibung, zusatz, ziel] }: { k: Kurs; text: Kurs
 
 function KursDetail({ k, d }: { k: Kurs; d: Daten }) {
   const i = useI18n(), { t, sprache } = i, m = motiv(k), min = mitMindestzahl(k), fehlt = min && k.fehlt > 0 && !k.voll, rest = tageBisEntscheidung(k, d.heute), text = useKursText(k.id), [geklickt, setGeklickt] = useState(false);
-  useEffect(() => { const vorher = document.title; document.title = `${k.name} | Fehlst du?`; return () => { document.title = vorher; }; }, [k]);
+  // Beim Verlassen nur zurücksetzen, wenn die nächste Seite nicht schon ihren eigenen Titel gesetzt hat
+  useEffect(() => { const vorher = document.title, eigen = `${k.name} | Fehlst du?`; document.title = eigen; return () => { if (document.title === eigen) document.title = vorher; }; }, [k]);
   const verwandt = useMemo(() => aehnliche(k, d.kurse, d.heute), [k, d]), kontakt = d.kontakt[k.bezirk] ?? null, perMail = !!kontakt && !k.voll && !mitBeratung(k);
   const [tag, zeit] = wann(k, i), kurzUnter = k.unter.length <= 110, bezirk = BEZIRKE[k.bezirk].name;
   const zeitraum = !einTag(k) ? `${t.kurs.vonBis(i.datum(k.beginn), i.datum(k.ende))}${k.termine ? `, ${t.kurs.termine(k.termine)}` : ""}` : zeit;

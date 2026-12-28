@@ -30,4 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Imported architecture
-- Preserve the upstream TanStack Start structure, native CSS, and exact optional-language route filenames; this project is an unchanged import, not a template redesign.
+- Preserve the upstream TanStack Start structure, native CSS, and exact optional-language route filenames; the app was imported from its public GitHub repository, and Tailwind/shadcn conversion would break its own design system.

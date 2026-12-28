@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BEZIRKE } from "../lib/bezirke";
-import type { Daten } from "../lib/daten";
+import { ladeHerunter, type Daten } from "../lib/daten";
 import { mitBeratung } from "../lib/dringend";
 import { tageBisEntscheidung } from "../lib/kurs";
 import { kennzahlen, knappste, waehle, wirkung } from "../lib/statistik";
@@ -70,7 +70,7 @@ export function Rechnung({ d, bezirk, setzeBezirk }: { d: Daten; bezirk: number 
     const b = await bild().catch(() => null);
     if (await gibWeiter({ titel: "Fehlst du?", text: s.teilenText(zahl(kz.eine), zahl(eine.dabei), ort), url: adresse(), bild: b, datei: "fehlst-du-berlin.png" }) === "kopiert") { setKopiert(true); setTimeout(() => setKopiert(false), 2500); }
   };
-  const speichere = async () => { const u = URL.createObjectURL(await bild()), a = document.createElement("a"); a.href = u; a.download = "fehlst-du-berlin.png"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+  const speichere = async () => { const b = await bild().catch(() => null); if (b) ladeHerunter(b, "fehlst-du-berlin.png"); };
   const vorschlaege = [...new Set([100, kz.eine, 1000, alle])].filter((x) => x > 0 && x <= alle).sort((a, b) => a - b);
 
   return (
@@ -96,7 +96,7 @@ export function Rechnung({ d, bezirk, setzeBezirk }: { d: Daten; bezirk: number 
             {stufen.map((x) => <div key={x.je} className="stufe"><p><span>{x.je === STUFEN ? s.viele(STUFEN) : s.stufe(x.je)}</span><span>{s.gesichert(zahl(x.an), zahl(x.anzahl))}</span></p><Fenster n={x.anzahl} an={x.an} /></div>)}
           </div>
         </div>
-          <p className="rechnung-einsicht">{!reihe.length ? s.fertig : naechste === undefined ? s.fertig : naechste === 1 ? s.eins : s.mehrere(naechste)}</p>
+        <p className="rechnung-einsicht">{naechste === undefined ? s.fertig : naechste === 1 ? s.eins : s.mehrere(naechste)}</p>
         <div className="rechnung-fuss">
           <Wahl name={t.filter.bezirk} wert={bezirk ?? ""} setze={(x) => { setWahl(null); setzeBezirk(x === "" ? null : +x); }} optionen={[["", t.filter.alleBezirke], ...BEZIRKE.slice(0, 12).map((b, j) => [String(j), b.name] as [string, string])]} />
           <div className="knopfreihe">

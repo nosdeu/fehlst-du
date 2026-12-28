@@ -8,3 +8,10 @@ export function ohneAnhang(href: string): string {
   u.hash = "";
   return u.href;
 }
+
+/** Link zu nosDeu mit fester Kennung, damit nosDeu sieht, dass jemand von hier kommt. Sie sagt nur, an welcher Stelle der Link steht, nichts über die Person. */
+export function mitUtm(href: string, stelle: "header" | "footer" | "impressum"): string {
+  const u = new URL(href);
+  for (const [k, w] of [["source", "fehlst-du"], ["medium", "referral"], ["campaign", "fehlst-du"], ["content", stelle]]) u.searchParams.set(`utm_${k}`, w);
+  return u.href;
+}
