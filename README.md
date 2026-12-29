@@ -14,6 +14,8 @@ Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst könne
 
 Keine Konten, keine Werbung. Besuche werden ohne Cookies und ohne Wiedererkennung gezählt. Im laufenden Betrieb keine KI.
 
+**[fehlstdu.nosd.eu](https://fehlstdu.nosd.eu/)**
+
 > Unabhängiges Projekt für den Open-Data-Ideenwettbewerb Berlin 2026/27. Kein Angebot des Landes Berlin oder der Berliner Volkshochschulen.
 
 *In English: a small website that uses open data to find courses at Berlin's adult education centres that are one to three people short of their minimum. Code is MIT, content is CC BY 4.0. The data pipeline is one Node script without dependencies, see below.*
@@ -35,7 +37,6 @@ Die Seite läuft dann auf http://localhost:8080. Eine Kopie der Daten liegt bei,
 | `npm test` | Tests für Aufbereitung, Suche, Statistik, Anmeldeformular und Übersetzungen |
 | `npm run typecheck` | Typen prüfen |
 | `npm run build` | Produktionsfassung bauen |
-| `npm run build:dev` | Entwicklungsfassung bauen. Die Vorschau braucht diesen Befehl. |
 | `npm run preview` | Produktionsfassung bauen und lokal auf http://localhost:3000 ansehen |
 
 ## Datenquellen
@@ -59,22 +60,18 @@ Die Daten wurden ausgewählt, zusammengefasst und umgerechnet. Namen von Lehrend
 
 Wirkt eine neue Datei fehlerhaft (zu wenige Kurse, älter als die vorhandene, Felder mit anderer Bedeutung), wird sie verworfen. Der Lauf schlägt dann sichtbar fehl, und die Seite zeigt weiter den alten Stand mit Datum.
 
-## Veröffentlichen
-
-Dieses Repository ist in beide Richtungen mit der Hosting-Plattform verbunden: Ein Push auf `main` erscheint dort, Änderungen dort landen als Commit hier. Online geht ein neuer Stand erst, wenn er dort veröffentlicht wird. Neue Kursdaten brauchen das nicht, sie kommen über den Zweig `daten`. Die Historie von `main` nicht umschreiben (kein Force-Push), sonst gerät die Verbindung durcheinander.
-
-### Eine eigene Kopie
+## Eine eigene Kopie
 
 1. Repository forken.
 2. Unter *Actions* die Abläufe erlauben und „Daten erneuern“ einmal von Hand starten. Er legt den Zweig `daten` an.
 3. In [`src/config.ts`](src/config.ts) die Adressen von Repository, Datenzweig und Website eintragen.
 
-Die Seite läuft auch bei jedem anderen Anbieter, der TanStack Start unterstützt.
+Die Seite läuft bei jedem Anbieter, der TanStack Start unterstützt. Bei einer eigenen Adresse auch `public/robots.txt` anpassen.
 
 | In `src/config.ts` | Oder als Umgebungsvariable | Beispiel | Wirkung |
 |---|---|---|---|
 | `datenUrl` | `VITE_DATEN_URL` | `https://raw.githubusercontent.com/nosdeu/fehlst-du/daten` | Täglich erneuerte Daten. Leer = mitgelieferte Kopie |
-| `seite` | `VITE_SEITE_URL` | `https://fehlstdu.nosd.eu` | Vorschaubild geteilter Links |
+| `seite` | `VITE_SEITE_URL` | `https://fehlstdu.nosd.eu` | Geteilte Links, Vorschaubild, Sitemap |
 
 ## Aufbau
 
@@ -89,6 +86,13 @@ src/config.ts     Alles, was man für eine eigene Kopie anpassen muss
 ```
 
 **Für eine andere Stadt:** Wenn deren Volkshochschule Mindestzahl, Höchstzahl und freie Plätze veröffentlicht, genügt es, `baueKurse` in `scripts/aufbereiten.mjs` und die Liste in `src/lib/bezirke.ts` anzupassen.
+
+## Werkzeuge
+
+- **Daten:** [`scripts/daten.mjs`](scripts/daten.mjs), ein Node-Skript ohne Pakete. GitHub Actions startet es sechsmal am Tag, die Ergebnisse liegen im Zweig `daten`.
+- **Website:** TypeScript, React, TanStack Start und Vite, eigenes CSS ohne Baukasten.
+- **Im Browser:** pdf-lib füllt das Anmeldeformular, qrcode-generator macht den Code für den Aushang, die Bilder zum Weitergeben zeichnet der Browser selbst.
+- **Prüfung:** Tests mit `node --test` und die Typprüfung laufen bei jeder Änderung.
 
 ## Einsatz von KI
 

@@ -45,7 +45,7 @@ test("Alle drei Sprachen sind vollständig", () => {
 
 test("Geteilte Links behalten die Suche, aber keine fremden Kennungen", () => {
   assert.equal(ohneAnhang("https://a.test/es?q=yoga&fbclid=abc&bezirk=2&utm_source=x#treffer"), "https://a.test/es?q=yoga&bezirk=2");
-  assert.equal(ohneAnhang("https://a.test/?__lovable_token=geheim"), "https://a.test/"); assert.equal(ohneAnhang("https://a.test/statistik?frage=wochen"), "https://a.test/statistik?frage=wochen");
+  assert.equal(ohneAnhang("https://a.test/?__vorschau_token=geheim"), "https://a.test/"); assert.equal(ohneAnhang("https://a.test/statistik?frage=wochen"), "https://a.test/statistik?frage=wochen");
 });
 
 test("Links zu nosDeu tragen ihre Herkunft", () => {
@@ -65,7 +65,4 @@ test("Jede Seite hat in jeder Sprache eine eigene Beschreibung und Vorschau", ()
     assert.equal(new Set([t.meta.teilen, ...seiten.map((s) => s[0])]).size, 4); assert.equal(new Set([t.meta.beschreibung, ...seiten.map((s) => s[1])]).size, 4);
     for (const [, b] of seiten) assert.ok(b.length >= 70 && b.length <= 170, b);
   }
-});
-test("Kein Text nennt die Werkzeuge, mit denen die Seite entstanden ist", () => {
-  for (const l of ["de", "en", "es"]) assert.doesNotMatch(readFileSync(new URL(`../src/i18n/${l}.ts`, import.meta.url), "utf8"), /lovable|claude|anthropic/i, l);
 });

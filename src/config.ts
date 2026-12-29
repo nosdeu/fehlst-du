@@ -3,8 +3,8 @@ export const PROJEKT = {
   name: "Fehlst du?",
   /** Öffentlicher Quellcode */
   repo: "https://github.com/nosdeu/fehlst-du",
-  /** Adresse der veröffentlichten Seite, z. B. "https://fehlstdu.nosd.eu". Nur für das Vorschaubild geteilter Links. */
-  seite: ((import.meta.env.VITE_SEITE_URL as string | undefined) ?? "").replace(/\/$/, ""),
+  /** Adresse der veröffentlichten Seite, für geteilte Links, Vorschaubilder und die Sitemap. */
+  seite: ((import.meta.env.VITE_SEITE_URL as string | undefined) ?? "https://fehlstdu.nosd.eu").replace(/\/$/, ""),
   /**
    * Ordner mit den täglich erneuerten Dateien (Zweig „daten“), z. B.
    * "https://raw.githubusercontent.com/ORG/fehlst-du/daten". Leer = nur die mitgelieferte Kopie in public/daten.

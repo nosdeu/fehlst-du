@@ -59,7 +59,7 @@
 .marke { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.04em; text-decoration: none; white-space: nowrap; }
 .marke-reihe { position: relative; }
 .marke > span { padding-bottom: 1.05rem; }
-.marke-von { position: absolute; left: 2.6rem; bottom: -0.2rem; padding-block: 0.1rem; font-size: 0.75rem; font-weight: 400; line-height: 1.4; white-space: nowrap; text-decoration: none; color: var(--tinte2); }
+.marke-von { position: absolute; left: 2.6rem; bottom: -0.35rem; padding-block: 0.25rem; font-size: 0.75rem; font-weight: 400; line-height: 1.4; white-space: nowrap; text-decoration: none; color: var(--tinte2); }
 .marke-von:hover { color: var(--haupt-text); text-decoration: underline; }
 .marke-bild { width: 2.1rem; height: 2.1rem; fill: var(--haupt); }
 .marke-bild circle:first-child { fill: none; stroke: var(--haupt); stroke-width: 3; stroke-dasharray: 7.700 5.650; stroke-linecap: round; }

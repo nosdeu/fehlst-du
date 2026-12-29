@@ -46,7 +46,7 @@ JSON-Dateien, UTF-8, frei nutzbar unter CC BY 4.0. Aktuelle Fassung: `version` 3
 { version, stand, texte: { id: [Beschreibung, Hinweise, Zielgruppe] } }
 ```
 
-Die Beschreibungen der Volkshochschulen im Wortlaut, ohne HTML. Welche Datei einen Kurs enthält, sagen die letzten beiden Ziffern seiner `id`. Sätze mit Namen von Lehrenden, persönliche E-Mail-Adressen und Telefonnummern entfernt [`scripts/texte.mjs`](scripts/texte.mjs). Das klappt nicht in jedem Fall: Bei der Prüfung am 27. Dezember 2026 blieben in allen Texten zusammen 19 Nachnamen und 6 Vornamen stehen.
+Die Beschreibungen der Volkshochschulen im Wortlaut, ohne HTML. Welche Datei einen Kurs enthält, sagen die letzten beiden Ziffern seiner `id`. Sätze mit Namen von Lehrenden, persönliche E-Mail-Adressen und Telefonnummern entfernt [`scripts/texte.mjs`](scripts/texte.mjs). Das klappt nicht in jedem Fall. Wer seinen Namen noch findet, schreibt an info@nosdeu.com, dann streichen wir ihn.
 
 Diese Dateien liegen nur im Zweig `daten`, nicht in `public/daten`. Sind sie nicht erreichbar, zeigt die Kursseite alles außer der Beschreibung.
 
