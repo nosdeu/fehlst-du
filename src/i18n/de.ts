@@ -7,6 +7,11 @@ export const de = {
     titel: "Fehlst du? Kurse in Berlin, die mit dir klappen",
     beschreibung: "Hunderte Kurse an Berlins Volkshochschulen warten nur noch auf eine Person. Such dir einen aus, nimm jemanden mit oder sag es weiter. Aus offenen Daten.",
     teilen: "Mit dir klappt’s! Diese Kurse in Berlin warten nur noch auf eine Person.",
+    seiten: {
+      statistik: ["So voll sind Berlins VHS-Kurse", "Welche Kurse der Berliner Volkshochschulen sind ausgebucht, welche suchen noch Leute? Zahlen nach Thema, Bezirk, Wochentag und Startwoche, aus offenen Daten."] as [teilen: string, beschreibung: string],
+      methode: ["So rechnet „Fehlst du?“", "Welche offenen Daten „Fehlst du?“ nutzt, wie wir freie Plätze und fehlende Anmeldungen berechnen und was die Zahlen nicht verraten."] as [teilen: string, beschreibung: string],
+      impressum: ["Impressum und Datenschutz von „Fehlst du?“", "Wer hinter „Fehlst du?“ steht: Angaben und Kontakt von nosDeu, das Verhältnis zum Land Berlin, Datenschutz und Barrierefreiheit."] as [teilen: string, beschreibung: string],
+    },
   },
   nav: { start: "Kurse finden", statistik: "Statistik", methode: "Daten und Methode", impressum: "Impressum und Datenschutz", inhalt: "Zum Inhalt springen", sprachwahl: "Sprache", haupt: "Hauptmenü", kurz: ["Kurse", "Statistik", "Über"] },
   fuss: {

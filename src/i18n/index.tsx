@@ -10,8 +10,11 @@ const LOCALE: Record<Sprache, string> = { de: "de-DE", en: "en-GB", es: "es-ES" 
 
 /** URL-Teil → Sprache. Deutsch hat keinen eigenen Teil. */
 export const spracheAus = (lang?: string): Sprache => (lang === "en" || lang === "es" ? lang : "de");
-/** Eigener Titel je Unterseite, wichtig für Screenreader und Tabs. */
-export const seitentitel = (lang: string | undefined, seite: "statistik" | "methode" | "impressum") => ({ meta: [{ title: `${TEXTE[spracheAus(lang)].nav[seite]} | Fehlst du?` }] });
+/** Eigener Titel, eigene Beschreibung und eigene Vorschau je Unterseite, für Tabs, Screenreader, Suchmaschinen und geteilte Links. */
+export const seitentitel = (lang: string | undefined, seite: "statistik" | "methode" | "impressum") => {
+  const t = TEXTE[spracheAus(lang)], [teilen, beschreibung] = t.meta.seiten[seite];
+  return { meta: [{ title: `${t.nav[seite]} | Fehlst du?` }, { name: "description", content: beschreibung }, { property: "og:title", content: teilen }, { property: "og:description", content: beschreibung }] };
+};
 export const langTeil = (s: Sprache) => (s === "de" ? undefined : s);
 
 function formate(sprache: Sprache) {

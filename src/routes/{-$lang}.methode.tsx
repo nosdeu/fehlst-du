@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PROJEKT } from "../config";
 import { seitentitel, useI18n } from "../i18n";
 
-export const Route = createFileRoute("/{-$lang}/methode")({ head: ({ params }) => seitentitel(params.lang, "methode"), component: Methode });
+export const Route = createFileRoute("/{-$lang}/methode")({ staticData: { sitemap: true }, head: ({ params }) => seitentitel(params.lang, "methode"), component: Methode });
 
 function Methode() {
   const { t, datumVoll } = useI18n(), m = t.methode;

@@ -15,6 +15,7 @@ const FRAGEN = ["zeiten", "wochen", "vorlauf", "verlauf", "themen", "verteilung"
 type Frage = (typeof FRAGEN)[number];
 
 export const Route = createFileRoute("/{-$lang}/statistik")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { frage?: Frage; bezirk?: number } => ({
     frage: FRAGEN.find((f) => f === s.frage),
     bezirk: typeof s.bezirk === "number" && Number.isInteger(s.bezirk) && s.bezirk >= 0 && s.bezirk <= 11 ? s.bezirk : undefined,

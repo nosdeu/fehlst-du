@@ -17,6 +17,7 @@ const eines = <T extends string>(x: unknown, werte: readonly T[]) => (werte.incl
 const zahl = (x: unknown, max: number) => (typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= max ? x : undefined);
 
 export const Route = createFileRoute("/{-$lang}/")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): Such => ({
     q: s.q === undefined || s.q === "" ? undefined : String(s.q).slice(0, 80), gruppe: eines(s.gruppe, GRUPPEN.map((g) => g.id)), thema: eines(s.thema, THEMEN.map((t) => t.id)), bezirk: zahl(s.bezirk, 11), tag: zahl(s.tag, 127) || undefined,
     zeit: eines(s.zeit, ["morgens", "nachmittags", "abends"] as const), format: eines(s.format, ["ort", "online"] as const),

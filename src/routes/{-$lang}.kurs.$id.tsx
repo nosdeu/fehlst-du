@@ -17,6 +17,8 @@ import { THEMEN } from "../lib/themen";
 import { i18nFuer, spracheAus, useI18n } from "../i18n";
 
 export const Route = createFileRoute("/{-$lang}/kurs/$id")({
+  // Kurse verschwinden nach dem Beginn, deshalb stehen sie nicht in der Sitemap
+  staticData: { sitemap: false },
   loader: async ({ params }) => (import.meta.env.SSR ? (await import("../lib/vorschau")).kursVorschau(params.id, PROJEKT.datenUrl) : null),
   // Wird der Link geteilt, zeigen WhatsApp und Co. den Kurs selbst.
   head: ({ loaderData: v, params }) => {

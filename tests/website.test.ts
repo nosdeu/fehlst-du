@@ -59,3 +59,10 @@ test("Volle Kurse finden nur Kurse mit genau demselben Titel, in denen noch jema
   for (const p of paare) { assert.ok(p.voll.voll && p.frei.fehlt > 0 && !p.frei.voll); assert.equal(p.frei.name.toLowerCase().replace(/\W/g, ""), p.voll.name.toLowerCase().replace(/\W/g, "")); }
   const reihe = knappste(ks); assert.ok(reihe.every((k, i) => !i || k.fehlt >= reihe[i - 1].fehlt)); assert.equal(reihe.length, kennzahlen(ks).unter);
 });
+test("Jede Seite hat in jeder Sprache eine eigene Beschreibung und Vorschau", () => {
+  for (const t of [de, en, es]) {
+    const seiten = Object.values(t.meta.seiten);
+    assert.equal(new Set([t.meta.teilen, ...seiten.map((s) => s[0])]).size, 4); assert.equal(new Set([t.meta.beschreibung, ...seiten.map((s) => s[1])]).size, 4);
+    for (const [, b] of seiten) assert.ok(b.length >= 70 && b.length <= 170, b);
+  }
+});

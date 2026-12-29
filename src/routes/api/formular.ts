@@ -6,6 +6,7 @@ import { FORMULAR_URL } from "../../config";
  * Ausgefüllt wird es erst im Browser: Hier kommen keine persönlichen Angaben an.
  */
 export const Route = createFileRoute("/api/formular")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async () => {

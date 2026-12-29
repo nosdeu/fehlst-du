@@ -6,6 +6,11 @@ export const en: Texte = {
     titel: "Fehlst du? Berlin courses that work out with you",
     beschreibung: "Hundreds of courses at Berlin’s adult education centres (VHS) are waiting for just one more person. Pick one, bring someone along or pass it on. Built on open data.",
     teilen: "With you, it’s on! These Berlin courses are waiting for just one more person.",
+    seiten: {
+      statistik: ["How full are Berlin’s VHS courses?", "Which courses at Berlin’s adult education centres are fully booked, and which still need people? Figures by topic, district, weekday and starting week, from open data."],
+      methode: ["How “Fehlst du?” does the maths", "Which open data “Fehlst du?” uses, how we work out free places and missing sign-ups, and what the numbers don’t tell you."],
+      impressum: ["Legal notice and privacy for “Fehlst du?”", "Who is behind “Fehlst du?”: nosDeu’s details and contact, the relationship to the State of Berlin, privacy and accessibility."],
+    },
   },
   nav: { start: "Find courses", statistik: "Statistics", methode: "Data and method", impressum: "Legal notice and privacy", inhalt: "Skip to content", sprachwahl: "Language", haupt: "Main menu", kurz: ["Courses", "Statistics", "About"] },
   fuss: {

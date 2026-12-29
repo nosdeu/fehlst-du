@@ -4,6 +4,7 @@ import { herkunft } from "../lib/herkunft";
 import { SprachRahmen, TEXTE, spracheAus } from "../i18n";
 
 export const Route = createFileRoute("/{-$lang}")({
+  staticData: { sitemap: false },
   beforeLoad: ({ params }) => { if (params.lang && params.lang !== "en" && params.lang !== "es") throw notFound(); },
   head: ({ params }) => {
     const m = TEXTE[spracheAus(params.lang)].meta;

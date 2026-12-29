@@ -8,6 +8,7 @@ const ERLAUBT = /^(kurse|verlauf|status|texte-\d\d)\.json$/;
  * nur mit diesem Server und nicht mit GitHub. Ohne Quelle geht es zur mitgelieferten Kopie.
  */
 export const Route = createFileRoute("/api/daten/$datei")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ params }) => {

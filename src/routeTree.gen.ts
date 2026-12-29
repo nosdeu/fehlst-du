@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LangChar125RouteImport } from './routes/{-$lang}'
 import { Route as ApiFormularRouteImport } from './routes/api/formular'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}.index'
@@ -18,6 +19,11 @@ import { Route as Char123LangChar125StatistikRouteImport } from './routes/{-$lan
 import { Route as ApiDatenDateiRouteImport } from './routes/api/daten/$datei'
 import { Route as Char123LangChar125KursIdRouteImport } from './routes/{-$lang}.kurs.$id'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123LangChar125Route = Char123LangChar125RouteImport.update({
   id: '/{-$lang}',
   path: '/{-$lang}',
@@ -64,6 +70,7 @@ const Char123LangChar125KursIdRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$lang}': typeof Char123LangChar125RouteWithChildren
   '/api/formular': typeof ApiFormularRoute
   '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/kurs/$id': typeof Char123LangChar125KursIdRoute
 }
 export interface FileRoutesByTo {
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/formular': typeof ApiFormularRoute
   '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
   '/{-$lang}/methode': typeof Char123LangChar125MethodeRoute
@@ -84,6 +92,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$lang}': typeof Char123LangChar125RouteWithChildren
   '/api/formular': typeof ApiFormularRoute
   '/{-$lang}/impressum': typeof Char123LangChar125ImpressumRoute
@@ -96,6 +105,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/sitemap.xml'
     | '/{-$lang}'
     | '/api/formular'
     | '/{-$lang}/impressum'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/kurs/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/sitemap.xml'
     | '/api/formular'
     | '/{-$lang}/impressum'
     | '/{-$lang}/methode'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/kurs/$id'
   id:
     | '__root__'
+    | '/sitemap.xml'
     | '/{-$lang}'
     | '/api/formular'
     | '/{-$lang}/impressum'
@@ -126,6 +138,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char123LangChar125Route: typeof Char123LangChar125RouteWithChildren
   ApiFormularRoute: typeof ApiFormularRoute
   ApiDatenDateiRoute: typeof ApiDatenDateiRoute
@@ -133,6 +146,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$lang}': {
       id: '/{-$lang}'
       path: '/{-$lang}'
@@ -212,6 +232,7 @@ const Char123LangChar125RouteWithChildren =
   Char123LangChar125Route._addFileChildren(Char123LangChar125RouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char123LangChar125Route: Char123LangChar125RouteWithChildren,
   ApiFormularRoute: ApiFormularRoute,
   ApiDatenDateiRoute: ApiDatenDateiRoute,

@@ -3,7 +3,7 @@ import { BETREIBER as B } from "../config";
 import { mitUtm } from "../lib/adresse";
 import { seitentitel, useI18n } from "../i18n";
 
-export const Route = createFileRoute("/{-$lang}/impressum")({ head: ({ params }) => seitentitel(params.lang, "impressum"), component: Impressum });
+export const Route = createFileRoute("/{-$lang}/impressum")({ staticData: { sitemap: true }, head: ({ params }) => seitentitel(params.lang, "impressum"), component: Impressum });
 
 function Impressum() {
   const { impressum: m } = useI18n().t;
