@@ -4,7 +4,7 @@ import { SPRACHEN, langTeil } from "../i18n";
 import { isSitemapRouteIncluded, sitemapPathForLocation, sitemapStaticPaths, sitemapXML } from "../lib/sitemap";
 
 /** Öffentliche Adresse der Seite. Bei einer neuen Domain hier und in public/robots.txt ändern. */
-const BASE_URL = "https://fehlst-du-kurskompass.lovable.app";
+const BASE_URL = "https://fehlstdu.nosd.eu";
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
