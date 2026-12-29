@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource/apfel-grotezk/400.css";
 @import "@fontsource/apfel-grotezk/500.css";
 @import "@fontsource/apfel-grotezk/700.css";
 @import "@fontsource-variable/unbounded";
@@ -58,7 +59,7 @@
 .marke { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.04em; text-decoration: none; white-space: nowrap; }
 .marke-reihe { position: relative; }
 .marke > span { padding-bottom: 1.05rem; }
-.marke-von { position: absolute; left: 2.6rem; bottom: -0.2rem; padding-block: 0.1rem; font-size: 0.85rem; line-height: 1.4; white-space: nowrap; text-decoration: none; color: var(--tinte2); }
+.marke-von { position: absolute; left: 2.6rem; bottom: -0.2rem; padding-block: 0.1rem; font-size: 0.75rem; font-weight: 400; line-height: 1.4; white-space: nowrap; text-decoration: none; color: var(--tinte2); }
 .marke-von:hover { color: var(--haupt-text); text-decoration: underline; }
 .marke-bild { width: 2.1rem; height: 2.1rem; fill: var(--haupt); }
 .marke-bild circle:first-child { fill: none; stroke: var(--haupt); stroke-width: 3; stroke-dasharray: 7.700 5.650; stroke-linecap: round; }
@@ -73,7 +74,7 @@
 body:has(.kursleiste) .menue { display: none; }
 .fuss { margin-top: 3.5rem; padding-bottom: 5.5rem; font-size: 0.92rem; }
 .fuss-reihe { border-top: 1px solid var(--linie); padding-block: 1.6rem 2rem; display: grid; gap: 0.5rem; color: var(--tinte2); }
-.fuss-von { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.6rem; } .fuss-von svg { display: block; height: 3.4rem; width: auto; fill: var(--tinte); }
+.fuss-von { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.6rem; } .fuss-von svg { display: block; height: 1.05rem; width: auto; fill: var(--tinte); }
 .fuss-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
 
 /* Bedienelemente */
@@ -315,7 +316,7 @@ tbody th { font-weight: 700; }
 .rechnung-spiel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; min-width: 0; }
 .rechnung-wo, .rechnung-einsicht, .rechnung-hinweis { color: #c5e1ec; }
 .rechnung h1 { color: #fab9db; font-size: clamp(1.7rem, 7.4vw, 2.6rem); line-height: 1.16; margin-block: 0.4rem 0.8rem; }
-.rechnung .wahl { max-width: 20rem; margin-bottom: 1rem; }
+.rechnung .wahl { max-width: 20rem; margin-top: 1.1rem; }
 .rechnung .wahl > span { color: #c5e1ec; }
 .rechnung .wahl select { color: var(--tinte); }
 .rechnung-steuer { position: sticky; top: 0; z-index: 3; align-self: start; background: var(--band); margin-inline: calc(-1 * var(--seite)); padding: 0.6rem var(--seite) 0.5rem; }
@@ -326,14 +327,18 @@ tbody th { font-weight: 700; }
 .rechnung-zahlen div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .rechnung-zahlen dt { font-size: 0.8rem; line-height: 1.25; color: #c5e1ec; }
 .rechnung-zahlen dd { margin: 0; font: 500 clamp(1.3rem, 6.2vw, 2.1rem) var(--titel); letter-spacing: -0.05em; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.vorschlaege { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.rechnung .chip { background: transparent; color: #f6f3ec; border-color: #83c6cf; }
-.rechnung .chip[aria-pressed="true"] { background: #fab9db; border-color: #fab9db; color: #410423; font-weight: 700; }
 .rechnung-einsicht { min-height: 3em; }
-.felder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
-.stufe { min-width: 0; }
-.stufe p { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.35rem; font-size: 0.85rem; color: #c5e1ec; font-variant-numeric: tabular-nums; }
-.stufe p span:first-child { font-weight: 700; color: #f6f3ec; }
+.felder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; align-content: start; min-width: 0; }
+.felder-legende { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin-bottom: 0.3rem; font-size: 0.85rem; color: #c5e1ec; }
+.felder-legende span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.felder-legende i { width: 0.75rem; height: 0.75rem; background: rgba(197, 225, 236, 0.24); } .felder-legende .an { background: #d98f22; }
+.stufe { display: block; min-width: 0; margin-inline: -0.7rem; padding: 0.55rem 0.7rem 0.7rem; border-radius: 0.9rem; text-align: left; }
+.stufe:hover { background: rgb(197 225 236 / 0.09); } .stufe[aria-pressed="true"] { background: rgb(197 225 236 / 0.15); }
+.stufe-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin-bottom: 0.45rem; font-size: 0.85rem; color: #c5e1ec; font-variant-numeric: tabular-nums; }
+.stufe-name { margin-right: auto; font-weight: 700; color: #f6f3ec; }
+.stufe-leute { display: flex; gap: 0.12rem; } .stufe-leute > * { width: 1.25rem; height: 1.25rem; flex: none; border-radius: 50%; }
+.stufe-leute i { border: 1.5px dashed #83c6cf; }
+.stufe-feld { display: block; }
 .stufe canvas { display: block; max-width: 100%; }
 .rechnung .knopfreihe { align-items: center; }
 .rechnung .knopf { background: #fab9db; color: #410423; padding-inline: 1.1rem; } .rechnung .knopf:hover { background: #fddced; }
@@ -429,7 +434,7 @@ tbody th { font-weight: 700; }
 @media (max-width: 22rem) {
   .runde { --d: 2.05rem; } .held-runde { --d: 2.3rem; }
   .kursleiste { padding-inline: 0.75rem; gap: 0.45rem; } .kursleiste .knopf .icon { display: none; }
-  .frist { font-size: 0.82rem; }
+  .frist { font-size: 0.82rem; } .stufe-leute { flex-basis: 100%; }
   .suchfeld .knopf { padding-inline: 0.85rem; } .held::before { transform: scale(0.8); transform-origin: top right; }
   :root { --seite: 0.75rem; }
   .kopf-reihe { gap: 0.5rem; } .sprachen a { min-width: 2.1rem; }
@@ -454,15 +459,15 @@ tbody th { font-weight: 700; }
 }
 @media (min-width: 56rem) {
   .rechnung { padding-block: 2.6rem; }
-  .rechnung-reihe { grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "kopf felder" "steuer felder" "mehr felder" "einsicht felder" "fuss felder"; column-gap: 3.5rem; row-gap: 1.1rem; }
-  .rechnung-spiel { display: contents; }
-  .rechnung-kopf { grid-area: kopf; } .rechnung-steuer { grid-area: steuer; position: static; margin-inline: 0; padding: 0; } .vorschlaege { grid-area: mehr; } .rechnung-einsicht { grid-area: einsicht; } .felder { grid-area: felder; } .rechnung-fuss { grid-area: fuss; }
+  .rechnung-reihe { grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "kopf felder" "steuer felder" "einsicht felder" "fuss felder"; column-gap: 3.5rem; row-gap: 1.1rem; }
+  .rechnung-spiel { display: contents; } .stufe-leute > * { width: 1.7rem; height: 1.7rem; }
+  .rechnung-kopf { grid-area: kopf; } .rechnung-steuer { grid-area: steuer; position: static; margin-inline: 0; padding: 0; } .rechnung-einsicht { grid-area: einsicht; } .felder { grid-area: felder; } .rechnung-fuss { grid-area: fuss; }
   .gegenueber { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; }
   .paare { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bezirke-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
   .befund { padding: 1.8rem; }
   .kopf-reihe { min-height: 4.6rem; }
-  .marke-reihe { display: flex; align-items: center; gap: 0.6rem; } .marke > span { padding-bottom: 0; } .marke-von { position: static; font-size: 0.95rem; }
+  .marke-reihe { display: flex; align-items: center; gap: 0.6rem; } .marke > span { padding-bottom: 0; } .marke-von { position: static; font-size: 0.8rem; }
   .menue { position: static; display: flex; gap: 0.3rem; background: none; border: 0; padding: 0; margin-inline: auto 0; }
   .menue a { display: flex; align-items: center; gap: 0.45rem; font-size: 1rem; padding: 0.5rem 0.9rem; } .menue .icon { width: 1.15rem; height: 1.15rem; }
   .menue a:hover { background: var(--hauch); }

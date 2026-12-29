@@ -30,14 +30,16 @@ function Statistik() {
   return (
     <>
       <Rechnung d={z.daten} bezirk={bezirk ?? null} setzeBezirk={(b) => navigate({ search: (alt) => ({ ...alt, bezirk: b ?? undefined }), replace: true, resetScroll: false })} />
-      <div className="breite statistik"><Befunde d={z.daten} /><Auswertung d={z.daten} /></div>
+      <div className="breite statistik"><Befunde d={z.daten} /><Auswertung d={z.daten} bezirk={bezirk ?? null} /></div>
     </>
   );
 }
 
-function Auswertung({ d }: { d: Daten }) {
+function Auswertung({ d, bezirk }: { d: Daten; bezirk: number | null }) {
   const i = useI18n(), { t } = i, s = t.statistik, v = useVerlauf(), navigate = useNavigate({ from: Route.fullPath }), frage = Route.useSearch().frage ?? "zeiten";
-  const [a, setA] = useState<Auswahl>({ tage: 45, bezirk: null, format: "alle" });
+  const [a, setA] = useState<Auswahl>({ tage: 45, bezirk, format: "alle" });
+  // Wer oben einen Bezirk wählt, sieht ihn auch hier; umgekehrt bleibt die Rechnung oben stehen
+  useEffect(() => setA((x) => ({ ...x, bezirk })), [bezirk]);
   const ks = useMemo(() => waehle(d.kurse, d.heute, a), [d, a]);
   const geh = (f: Frage) => navigate({ search: (alt) => ({ ...alt, frage: f }), replace: true, resetScroll: false });
   // Auf dem Telefon die gewählte Frage in die Mitte der Leiste holen

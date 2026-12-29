@@ -33,7 +33,7 @@ export function Laden({ z }: { z: Zustand<unknown> }) {
   return null;
 }
 
-const Kopf = ({ i }: { i: number }) => <svg viewBox="0 0 64 64"><use href={`#kopf-${i % KOEPFE}`} /></svg>;
+export const Kopf = ({ i }: { i: number }) => <svg viewBox="0 0 64 64"><use href={`#kopf-${i % KOEPFE}`} /></svg>;
 /** Ein paar Menschen und ein freier Platz, zum Beispiel unter der Überschrift. */
 export const Reihe = ({ n, ab = 0, klasse = "" }: { n: number; ab?: number; klasse?: string }) => {
   const { t } = useI18n();

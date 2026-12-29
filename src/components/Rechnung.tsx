@@ -5,7 +5,7 @@ import { mitBeratung } from "../lib/dringend";
 import { tageBisEntscheidung } from "../lib/kurs";
 import { kennzahlen, knappste, waehle, wirkung } from "../lib/statistik";
 import { useI18n } from "../i18n";
-import { Icon, KursListe, Wahl } from "./Bausteine";
+import { Icon, Kopf, KursListe, Wahl } from "./Bausteine";
 import { FELD_FARBEN, zeichneFeld } from "./feldbild";
 import { gibWeiter } from "./worte";
 
@@ -51,10 +51,10 @@ export function Rechnung({ d, bezirk, setzeBezirk }: { d: Daten; bezirk: number 
   const stelle = (x: number) => { halt.current(); setN(x); };
 
   const m = Math.min(n, alle), w = f(m), naechste = reihe[w.kurse]?.fehlt;
-  let rest = w.kurse;
+  let rest = w.kurse, bis = 0;
   const stufen = Array.from({ length: STUFEN }, (_, j) => {
-    const anzahl = reihe.filter((k) => Math.min(k.fehlt, STUFEN) === j + 1).length, an = Math.min(rest, anzahl); rest -= an;
-    return { je: j + 1, anzahl, an };
+    const kurse = reihe.filter((k) => Math.min(k.fehlt, STUFEN) === j + 1), anzahl = kurse.length, an = Math.min(rest, anzahl); rest -= an; bis += kurse.reduce((a, k) => a + k.fehlt, 0);
+    return { je: j + 1, anzahl, an, bis };
   }).filter((x) => x.anzahl);
 
   // Ein echter Kurs zum Mitmachen: einer, dem am wenigsten genügt und über den noch nicht entschieden ist
@@ -71,7 +71,6 @@ export function Rechnung({ d, bezirk, setzeBezirk }: { d: Daten; bezirk: number 
     if (await gibWeiter({ titel: "Fehlst du?", text: s.teilenText(zahl(kz.eine), zahl(eine.dabei), ort), url: adresse(), bild: b, datei: "fehlst-du-berlin.png" }) === "kopiert") { setKopiert(true); setTimeout(() => setKopiert(false), 2500); }
   };
   const speichere = async () => { const b = await bild().catch(() => null); if (b) ladeHerunter(b, "fehlst-du-berlin.png"); };
-  const vorschlaege = [...new Set([100, kz.eine, 1000, alle])].filter((x) => x > 0 && x <= alle).sort((a, b) => a - b);
 
   return (
     <section className="rechnung" aria-labelledby="rechnung-titel">
@@ -80,6 +79,7 @@ export function Rechnung({ d, bezirk, setzeBezirk }: { d: Daten; bezirk: number 
           <p className="rechnung-wo">{s.kopf}</p>
           <h1 id="rechnung-titel">{kz.eine ? s.titel(zahl(kz.eine), zahl(eine.dabei), ort) : s.titelLeer}</h1>
           <p>{s.satz}</p>
+          <Wahl name={t.filter.bezirk} wert={bezirk ?? ""} setze={(x) => { setWahl(null); setzeBezirk(x === "" ? null : +x); }} optionen={[["", t.filter.alleBezirke], ...BEZIRKE.slice(0, 12).map((b, j) => [String(j), b.name] as [string, string])]} />
         </div>
         <div className="rechnung-spiel">
           <div className="rechnung-steuer">
@@ -91,14 +91,22 @@ export function Rechnung({ d, bezirk, setzeBezirk }: { d: Daten; bezirk: number 
               <div><dt>{s.stunden}</dt><dd>{zahl(Math.round(w.stunden))}</dd></div>
             </dl>
           </div>
-          <div className="vorschlaege" role="group" aria-label={s.regler}>{vorschlaege.map((x) => <button key={x} type="button" className="chip" aria-pressed={m === x} onClick={() => stelle(x)}>{x === alle ? s.allesamt(zahl(x)) : zahl(x)}</button>)}</div>
-          <div className="felder">
-            {stufen.map((x) => <div key={x.je} className="stufe"><p><span>{x.je === STUFEN ? s.viele(STUFEN) : s.stufe(x.je)}</span><span>{s.gesichert(zahl(x.an), zahl(x.anzahl))}</span></p><Fenster n={x.anzahl} an={x.an} /></div>)}
+          <div className="felder" role="group" aria-label={s.reihen}>
+            <p className="felder-legende"><span><i className="an" />{s.an}</span><span><i />{s.aus}</span></p>
+            {stufen.map((x) => (
+              <button key={x.je} type="button" className="stufe" aria-pressed={m === x.bis} onClick={() => stelle(x.bis)}>
+                <span className="stufe-kopf">
+                  <span className="stufe-leute" aria-hidden="true">{Array.from({ length: x.je }, (_, j) => j < Math.ceil((x.je * x.an) / x.anzahl) ? <Kopf key={j} i={x.je * 3 + j} /> : <i key={j} />)}</span>
+                  <span className="stufe-name">{x.je === STUFEN ? s.viele(STUFEN) : s.stufe(x.je)}</span>
+                  <span>{s.gesichert(zahl(x.an), zahl(x.anzahl))}</span>
+                </span>
+                <span className="stufe-feld"><Fenster n={x.anzahl} an={x.an} /></span>
+              </button>
+            ))}
           </div>
         </div>
         <p className="rechnung-einsicht">{naechste === undefined ? s.fertig : naechste === 1 ? s.eins : s.mehrere(naechste)}</p>
         <div className="rechnung-fuss">
-          <Wahl name={t.filter.bezirk} wert={bezirk ?? ""} setze={(x) => { setWahl(null); setzeBezirk(x === "" ? null : +x); }} optionen={[["", t.filter.alleBezirke], ...BEZIRKE.slice(0, 12).map((b, j) => [String(j), b.name] as [string, string])]} />
           <div className="knopfreihe">
             {offene.length > 0 && <button type="button" className="knopf" onClick={zeige}>{beispiel ? s.nochEiner : s.zeigMir}</button>}
             <button type="button" className="knopf hell" onClick={teile}><Icon n={kopiert ? "check" : "share-network"} /><span role="status">{kopiert ? t.teilen.kopiert : s.teilen}</span></button>
