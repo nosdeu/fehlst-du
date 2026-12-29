@@ -1,3 +1,4 @@
+import { GitHub } from "../components/Bausteine";
 import { createFileRoute } from "@tanstack/react-router";
 import { PROJEKT } from "../config";
 import { seitentitel, useI18n } from "../i18n";
@@ -19,7 +20,7 @@ function Methode() {
         <tbody>{quellen.map(([n, u, g, l, lu, w]) => <tr key={n}><th scope="row" lang="de"><a href={u}>{n}</a></th><td lang="de">{g}</td><td><a href={lu}>{l}</a></td><td>{w}</td></tr>)}</tbody></table></div>
       {m.abschnitte.map(([titel, absaetze]) => <section key={titel}><h2>{titel}</h2>{absaetze.map((a) => <p key={a}>{a}</p>)}</section>)}
       <section><h2>{m.nutzen}</h2><p>{m.nutzenSatz}</p>
-        <ul>{m.dateien.map(([n, x]) => <li key={n}><a href={`/api/daten/${n}`}>{n}</a>: {x}</li>)}</ul>{PROJEKT.repo && <p>{t.fuss.code}: <a href={PROJEKT.repo}>{PROJEKT.repo.replace(/^https:\/\//, "")}</a></p>}</section>
+        <ul>{m.dateien.map(([n, x]) => <li key={n}><a href={`/api/daten/${n}`}>{n}</a>: {x}</li>)}</ul>{PROJEKT.repo && <p>{t.fuss.code}: <a className="mit-icon" href={PROJEKT.repo}><GitHub />{PROJEKT.repo.replace(/^https:\/\//, "")}</a></p>}</section>
     </div>
   );
 }

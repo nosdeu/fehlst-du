@@ -1,17 +1,17 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Laden, StandZeile, Wahl } from "../components/Bausteine";
 import { Befunde } from "../components/Befunde";
 import { Rechnung } from "../components/Rechnung";
 import { Doppelbalken, Figur, Legende, Linie, Saeulen } from "../components/Diagramme";
 import { BEZIRKE } from "../lib/bezirke";
-import { alsCsv, useKurse, useVerlauf, type Daten, type Verlauf } from "../lib/daten";
-import { fehlendeVerteilung, jeBezirk, jeThema, jeVorlauf, jeWoche, jeZeit, waehle, type Auswahl } from "../lib/statistik";
+import { alsCsv, useKurse, type Daten } from "../lib/daten";
+import { jeBezirk, jeThema, jeVorlauf, jeWoche, jeZeit, waehle, type Auswahl } from "../lib/statistik";
 import { kursLink, type Kurs } from "../lib/kurs";
 import { THEMEN } from "../lib/themen";
 import { seitentitel, useI18n } from "../i18n";
 
-const FRAGEN = ["zeiten", "wochen", "vorlauf", "verlauf", "themen", "verteilung", "bezirke"] as const;
+const FRAGEN = ["zeiten", "wochen", "vorlauf", "themen", "bezirke"] as const;
 type Frage = (typeof FRAGEN)[number];
 
 export const Route = createFileRoute("/{-$lang}/statistik")({
@@ -31,20 +31,18 @@ function Statistik() {
   return (
     <>
       <Rechnung d={z.daten} bezirk={bezirk ?? null} setzeBezirk={(b) => navigate({ search: (alt) => ({ ...alt, bezirk: b ?? undefined }), replace: true, resetScroll: false })} />
-      <div className="breite statistik"><Befunde d={z.daten} /><Auswertung d={z.daten} bezirk={bezirk ?? null} /></div>
+      <div className="breite statistik"><Befunde d={z.daten} bezirk={bezirk ?? null} /><Auswertung d={z.daten} bezirk={bezirk ?? null} /></div>
     </>
   );
 }
 
 function Auswertung({ d, bezirk }: { d: Daten; bezirk: number | null }) {
-  const i = useI18n(), { t } = i, s = t.statistik, v = useVerlauf(), navigate = useNavigate({ from: Route.fullPath }), frage = Route.useSearch().frage ?? "zeiten";
+  const i = useI18n(), { t } = i, s = t.statistik, navigate = useNavigate({ from: Route.fullPath }), frage = Route.useSearch().frage ?? "zeiten";
   const [a, setA] = useState<Auswahl>({ tage: 45, bezirk, format: "alle" });
   // Wer oben einen Bezirk wählt, sieht ihn auch hier; umgekehrt bleibt die Rechnung oben stehen
   useEffect(() => setA((x) => ({ ...x, bezirk })), [bezirk]);
   const ks = useMemo(() => waehle(d.kurse, d.heute, a), [d, a]);
   const geh = (f: Frage) => navigate({ search: (alt) => ({ ...alt, frage: f }), replace: true, resetScroll: false });
-  // Auf dem Telefon die gewählte Frage in die Mitte der Leiste holen
-  useEffect(() => { const x = document.getElementById(`frage-${frage}`), l = x?.closest(".fragen"); if (x && l) l.scrollLeft = x.offsetLeft - (l.clientWidth - x.offsetWidth) / 2; }, [frage]);
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
     const r = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!r) return;
     e.preventDefault(); const f = FRAGEN[(FRAGEN.indexOf(frage) + r + FRAGEN.length) % FRAGEN.length]; geh(f); document.getElementById(`frage-${f}`)?.focus();
@@ -54,14 +52,14 @@ function Auswertung({ d, bezirk }: { d: Daten; bezirk: number | null }) {
       <section className="antworten">
         <h2>{s.fragenTitel}</h2>
         <div className="fragen" role="tablist" aria-label={s.fragenTitel} onKeyDown={taste}>{FRAGEN.map((f) => <button key={f} id={`frage-${f}`} type="button" role="tab" className="chip" aria-selected={f === frage} aria-controls="antwort" tabIndex={f === frage ? 0 : -1} onClick={() => geh(f)}>{s.fragen[f]}</button>)}</div>
-        {frage !== "verlauf" && <div className="filter statistik-filter">
+        <div className="filter statistik-filter">
           <Wahl name={s.zeitraum} wert={a.tage} setze={(x) => setA({ ...a, tage: +x })} optionen={[21, 45, 90, 182].map((n) => [String(n), s.tage(n)])} />
           <Wahl name={t.filter.bezirk} wert={a.bezirk ?? ""} setze={(x) => setA({ ...a, bezirk: x === "" ? null : +x })} optionen={[["", t.filter.alleBezirke], ...BEZIRKE.slice(0, 12).map((b, j) => [String(j), b.name] as [string, string])]} />
           <Wahl name={t.filter.format} wert={a.format} setze={(x) => setA({ ...a, format: x as Auswahl["format"] })} optionen={[["alle", t.filter.alleFormate], ["ort", t.filter.ort], ["online", t.filter.online]]} />
-        </div>}
+        </div>
         <div id="antwort" role="tabpanel" aria-labelledby={`frage-${frage}`}>
-          {frage === "verlauf" ? (v.lage === "da" ? <Kohorte v={v.daten} /> : <Laden z={v} />) : ks.length < 15 ? <p className="leer">{s.zuWenig}</p>
-            : frage === "themen" ? <Themen ks={ks} /> : frage === "verteilung" ? <Verteilung ks={ks} /> : frage === "wochen" ? <Wochen ks={ks} d={d} /> : frage === "zeiten" ? <Zeiten ks={ks} /> : frage === "vorlauf" ? <Vorlauf d={d} a={a} /> : <Bezirke d={d} a={a} />}
+          {ks.length < 15 ? <p className="leer">{s.zuWenig}</p>
+            : frage === "themen" ? <Themen ks={ks} /> : frage === "wochen" ? <Wochen ks={ks} d={d} /> : frage === "zeiten" ? <Zeiten ks={ks} /> : frage === "vorlauf" ? <Vorlauf d={d} a={a} /> : <Bezirke d={d} a={a} />}
         </div>
       </section>
       <p className="csv-alle"><button className="textknopf" onClick={() => kurseCsv(ks)}>{s.alsCsvKurse}</button></p>
@@ -82,17 +80,6 @@ function Themen({ ks }: { ks: Kurs[] }) {
   return (
     <Figur titel={s.titel} satz={s.satz(name(voll.thema), prozent(voll.voll), name(leer.thema), prozent(leer.unter))} hinweis={s.hinweis} datei="themen" kopf={[s.thema, s.kurse, `${s.unter} (%)`, `${s.voll} (%)`]} zeilen={x.map((z) => [name(z.thema), z.kurse, Math.round(z.unter * 1000) / 10, Math.round(z.voll * 1000) / 10])}>
       <Doppelbalken gespiegelt serien={[{ name: s.unter, farbe: WARM }, { name: s.voll, farbe: KUEHL }]} format={[prozent, prozent]} zeilen={x.map((z) => ({ name: name(z.thema), a: z.unter, b: z.voll, info: `${name(z.thema)}: ${z.kurse} ${s.kurse}` }))} />
-    </Figur>
-  );
-}
-
-function Verteilung({ ks }: { ks: Kurs[] }) {
-  const { t, zahl } = useI18n(), s = t.statistik.v, x = fehlendeVerteilung(ks), alle = x.reduce((a, b) => a + b.kurse, 0), drei = x.slice(0, 3).reduce((a, b) => a + b.kurse, 0);
-  if (!alle) return null;
-  const name = (n: number) => (n === 10 ? s.mehr : String(n));
-  return (
-    <Figur titel={s.titel} satz={s.satz(zahl(drei), zahl(alle))} datei="es-fehlen" kopf={[s.x, s.y]} zeilen={x.map((z) => [name(z.fehlt), z.kurse])}>
-      <Saeulen name={s.titel} xName={s.x} serien={[{ name: s.y, farbe: WARM }]} farbeVon={(i) => (i < 3 ? WARM : GRAU)} beschriftet={(i) => i < 3} daten={x.map((z) => ({ kurz: name(z.fehlt), lang: z.fehlt === 10 ? `${s.x}: ${s.mehr}` : t.lage.fehlt(z.fehlt), werte: [z.kurse] }))} />
     </Figur>
   );
 }
@@ -120,7 +107,7 @@ function Zeiten({ ks }: { ks: Kurs[] }) {
         <tbody>{x.map((r, i) => <tr key={i}><th scope="row">{s.zeiten[i]}</th>{r.map((c, j) => c.kurse >= 15
           ? <td key={j} title={`${wochentag(j, "long")}, ${s.zeiten[i]}: ${s.kurse(zahl(c.kurse))}`} style={{ background: STUFEN[stufe(c.belegung)], color: stufe(c.belegung) >= 4 ? "#fff" : "#011d26" }}>{Math.round(c.belegung * 100)}<span className="einheit"> %</span></td>
           : <td key={j} className="ohne"><span className="nur-vorlesen">{s.wenig}</span></td>)}</tr>)}</tbody></table>
-      <p className="skala" aria-hidden="true">{s.legende}: {prozent(min)} {STUFEN.map((f) => <i key={f} style={{ background: f }} />)} {prozent(max)}</p>
+      <p className="skala" aria-hidden="true">{s.legende}: <span>{prozent(min)} {STUFEN.map((f) => <i key={f} style={{ background: f }} />)} {prozent(max)}</span></p>
     </Figur>
   );
 }
@@ -144,19 +131,5 @@ function Bezirke({ d, a }: { d: Daten; a: Auswahl }) {
     <Figur titel={s.titel} satz={s.satz(n(x[0].bezirk), zahl1(x[0].je10000), n(letzte.bezirk), zahl1(letzte.je10000))} hinweis={s.hinweis} datei="bezirke" kopf={[t.filter.bezirk, t.statistik.t.kurse, s.dichte, `${s.unter} (%)`, s.eineSpalte]} zeilen={x.map((z) => [n(z.bezirk), z.kurse, Math.round(z.je10000 * 10) / 10, Math.round(z.anteil * 1000) / 10, z.eine])}>
       <Doppelbalken serien={[{ name: s.dichte, farbe: KUEHL }, { name: s.unter, farbe: WARM }]} format={[zahl1, prozent]} hervor={a.bezirk === null ? undefined : x.findIndex((z) => z.bezirk === a.bezirk)} zeilen={x.map((z) => ({ name: n(z.bezirk), a: z.je10000, b: z.anteil, info: `${n(z.bezirk)}: ${z.kurse} ${t.statistik.t.kurse}` }))} />
     </Figur>
-  );
-}
-
-function Kohorte({ v }: { v: Verlauf }) {
-  const { t, lang, zahl, prozent, datumVoll, datum } = useI18n(), s = t.statistik.k, n = v.gruppen.reduce((a, g) => a + g.n, 0), e = v.gruppen.reduce((a, g) => a + g.erreicht, 0);
-  if (!n) return null;
-  return (
-    <>
-      <Figur titel={s.titel} satz={s.satz(zahl(n), zahl(e), datumVoll(v.seit))} hinweis={`${s.fest} ${s.hinweis(v.staende.length, v.schwerpunkt.anteil > 0.4 ? BEZIRKE[v.schwerpunkt.bezirk].name : "", prozent(v.schwerpunkt.anteil))}`} datei="verlauf" kopf={[s.gruppe, s.beobachtet, s.erreicht, s.weg]} zeilen={v.gruppen.map((g) => [s.personen(g.id.replace("-", "–")), g.n, g.erreicht, g.weg])}>
-        <p className="messer-kopf leise" aria-hidden="true"><span>{s.gruppe}</span><span>{s.erreicht}</span></p>
-        <div className="messer">{v.gruppen.map((g) => <div key={g.id}><span>{s.personen(g.id.replace("-", "–"))}</span><div className="spur"><i style={{ width: `${g.n ? (g.erreicht / g.n) * 100 : 0}%` }} /></div><span><strong>{g.erreicht} / {g.n}</strong>{g.n >= 20 && <> ({prozent(g.erreicht / g.n)})</>}</span></div>)}</div>
-      </Figur>
-      {v.erreicht.length > 0 && <details className="erfolge"><summary>{s.liste}</summary><ul>{v.erreicht.slice(0, 12).map((x) => <li key={x.id}><Link to="/{-$lang}/kurs/$id" params={{ lang, id: x.id }} lang="de">{x.name}</Link> <span className="leise">{BEZIRKE[x.bezirk].name}, {t.kurs.ab} {datum(x.beginn)}</span></li>)}</ul></details>}
-    </>
   );
 }

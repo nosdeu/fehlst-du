@@ -362,6 +362,8 @@ tbody th { font-weight: 700; }
 .gegen i, .bezirke-liste i { grid-column: 1 / -1; height: 0.55rem; border-radius: 1rem; background: var(--spur); overflow: hidden; }
 .gegen b, .bezirke-liste b { display: block; height: 100%; border-radius: 1rem; background: var(--s-warm); }
 .gegen-voll b { background: var(--s-kuehl); }
+.bezirke-liste li.hervor a { margin-inline: -0.6rem; padding-inline: 0.6rem; border-radius: 0.8rem; background: var(--spur); }
+.bezirke-liste li.hervor i { background: var(--karte); }
 .bezirke-liste small { grid-column: 1 / -1; color: var(--tinte2); font-size: 0.85rem; }
 .paare { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
 .paare li { min-width: 0; border: 1.5px solid var(--linie); border-radius: 1.2rem; padding: 0.8rem; }
@@ -373,7 +375,7 @@ tbody th { font-weight: 700; }
 .paar-frei a { background: var(--gut); color: var(--auf-gut); }
 
 .antworten { margin-top: 2rem; }
-.fragen { margin-top: 0.7rem; position: relative; }
+.fragen { margin-top: 0.7rem; position: relative; flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 .statistik-filter { margin-block: 0.5rem 0.9rem; }
 .statistik-filter > :first-child { grid-column: 1 / -1; }
 .figur { min-width: 0; display: flex; flex-direction: column; gap: 1.1rem; background: var(--karte); border-radius: 1.6rem; padding: 1.3rem 1.1rem; box-shadow: var(--schatten); }
@@ -418,6 +420,7 @@ tbody th { font-weight: 700; }
 .waerme .ohne { background: var(--grund); }
 .skala { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: 0.88rem; color: var(--tinte2); margin-top: 0.6rem; }
 .skala i { width: 1.6rem; height: 0.7rem; }
+.skala span { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
 .messer > div { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; align-items: center; padding-block: 0.35rem; }
 .messer .spur { grid-column: 1 / -1; grid-row: 2; }
 .spur { background: var(--spur); height: 0.95rem; border-radius: 0.5rem; overflow: hidden; }

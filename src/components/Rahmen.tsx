@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BETREIBER, PROJEKT } from "../config";
 import { SPRACHEN, TEXTE, useI18n } from "../i18n";
 import { mitUtm } from "../lib/adresse";
-import { Icon, KopfVorrat } from "./Bausteine";
+import { Icon, KopfVorrat, GitHub } from "./Bausteine";
 import { LOGO } from "./logo";
 
 /** Ein freier Platz, der sich freut. */
@@ -41,7 +41,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <p>{t.fuss.quelle} (<a href="https://daten.berlin.de/datensaetze/kurse">daten.berlin.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>)</p>
           <p className="fuss-links">
             <Link to="/{-$lang}/impressum" params={{ lang }}>{n.impressum}</Link>
-            {PROJEKT.repo && <a href={PROJEKT.repo}>{t.fuss.code}</a>}
+            {PROJEKT.repo && <a className="mit-icon" href={PROJEKT.repo}><GitHub />{t.fuss.code}</a>}
           </p>
           <p className="fuss-von"><span>{t.fuss.von}</span><a href={mitUtm(BETREIBER.web, "footer")} aria-label={BETREIBER.name}><svg viewBox={LOGO.rahmen} aria-hidden="true">{LOGO.pfade.map((d) => <path key={d} d={d} />)}</svg></a></p>
         </div>
