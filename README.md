@@ -12,7 +12,7 @@ Kurse an Volkshochschulen brauchen eine Mindestzahl an Anmeldungen, sonst könne
 - **Verstehen:** Ein Kästchen je wartendem Kurs, ein Regler zeigt, wie viele Kurse angehen, wenn Leute dazukommen, mit Bild zum Weitergeben
 - **Daraus lernen:** ausgebuchte und gesuchte Themen, volle Kurse mit einem Zwilling, der noch Leute braucht, und der Vergleich der Bezirke. Dazu ein Explorer, jede Grafik auch als Tabelle und CSV
 
-Keine Cookies, keine Konten, keine Besuchsmessung. Im laufenden Betrieb keine KI.
+Keine Konten, keine Werbung. Besuche werden ohne Cookies und ohne Wiedererkennung gezählt. Im laufenden Betrieb keine KI.
 
 > Unabhängiges Projekt für den Open-Data-Ideenwettbewerb Berlin 2026/27. Kein Angebot des Landes Berlin oder der Berliner Volkshochschulen.
 
@@ -34,8 +34,8 @@ Die Seite läuft dann auf http://localhost:8080. Eine Kopie der Daten liegt bei,
 | `npm run daten` | Neue Kursdaten holen. Hat sich nichts geändert, endet das Skript nach einer kleinen Anfrage. |
 | `npm test` | Tests für Aufbereitung, Suche, Statistik, Anmeldeformular und Übersetzungen |
 | `npm run typecheck` | Typen prüfen |
-| `npm run build` | Produktionsfassung bauen (für Lovable) |
-| `npm run build:dev` | Entwicklungsfassung bauen. Lovable braucht diesen Befehl für die Vorschau, ohne ihn scheitert der Import. |
+| `npm run build` | Produktionsfassung bauen |
+| `npm run build:dev` | Entwicklungsfassung bauen. Die Vorschau braucht diesen Befehl. |
 | `npm run preview` | Produktionsfassung bauen und lokal auf http://localhost:3000 ansehen |
 
 ## Datenquellen
@@ -61,21 +61,20 @@ Wirkt eine neue Datei fehlerhaft (zu wenige Kurse, älter als die vorhandene, Fe
 
 ## Veröffentlichen
 
-Dieses Repository ist in beide Richtungen mit einem Lovable-Projekt verbunden: Ein Push auf `main` erscheint in Lovable, Änderungen in Lovable landen als Commit hier. Online geht ein neuer Stand erst mit *Publish* in Lovable. Neue Kursdaten brauchen das nicht, sie kommen über den Zweig `daten`. Die Historie von `main` nicht umschreiben (kein Force-Push), sonst gerät die Verbindung durcheinander.
+Dieses Repository ist in beide Richtungen mit der Hosting-Plattform verbunden: Ein Push auf `main` erscheint dort, Änderungen dort landen als Commit hier. Online geht ein neuer Stand erst, wenn er dort veröffentlicht wird. Neue Kursdaten brauchen das nicht, sie kommen über den Zweig `daten`. Die Historie von `main` nicht umschreiben (kein Force-Push), sonst gerät die Verbindung durcheinander.
 
 ### Eine eigene Kopie
 
 1. Repository forken.
 2. Unter *Actions* die Abläufe erlauben und „Daten erneuern“ einmal von Hand starten. Er legt den Zweig `daten` an.
 3. In [`src/config.ts`](src/config.ts) die Adressen von Repository, Datenzweig und Website eintragen.
-4. Für Lovable: Ein vorhandenes Repository lässt sich nicht direkt verbinden. Den Ordner als ZIP hochladen (`git archive --format=zip -o fehlst-du.zip HEAD`) und das Projekt danach mit GitHub verbinden. Lovable legt dabei ein neues Repository an, das man umbenennen darf.
 
 Die Seite läuft auch bei jedem anderen Anbieter, der TanStack Start unterstützt.
 
 | In `src/config.ts` | Oder als Umgebungsvariable | Beispiel | Wirkung |
 |---|---|---|---|
 | `datenUrl` | `VITE_DATEN_URL` | `https://raw.githubusercontent.com/nosdeu/fehlst-du/daten` | Täglich erneuerte Daten. Leer = mitgelieferte Kopie |
-| `seite` | `VITE_SEITE_URL` | `https://fehlst-du.lovable.app` | Vorschaubild geteilter Links |
+| `seite` | `VITE_SEITE_URL` | `https://fehlstdu.nosd.eu` | Vorschaubild geteilter Links |
 
 ## Aufbau
 
@@ -93,7 +92,7 @@ src/config.ts     Alles, was man für eine eigene Kopie anpassen muss
 
 ## Einsatz von KI
 
-Claude (Anthropic) hat bei Recherche, Programmierung, Texten und Übersetzung geholfen. Verantwortlich für Inhalt und Zahlen ist nosDeu.
+KI hat bei Recherche, Programmierung, Texten und Übersetzung geholfen. Verantwortlich für Inhalt und Zahlen ist nosDeu.
 
 ## Lizenzen
 

@@ -66,3 +66,6 @@ test("Jede Seite hat in jeder Sprache eine eigene Beschreibung und Vorschau", ()
     for (const [, b] of seiten) assert.ok(b.length >= 70 && b.length <= 170, b);
   }
 });
+test("Kein Text nennt die Werkzeuge, mit denen die Seite entstanden ist", () => {
+  for (const l of ["de", "en", "es"]) assert.doesNotMatch(readFileSync(new URL(`../src/i18n/${l}.ts`, import.meta.url), "utf8"), /lovable|claude|anthropic/i, l);
+});
