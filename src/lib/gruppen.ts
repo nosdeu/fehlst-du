@@ -7,7 +7,7 @@ import { THEMEN } from "./themen.ts";
 export interface Gruppe { id: string; symbol: Gross; hell: string; kraft: string; themen: string[]; de: string; en: string; es: string }
 export const GRUPPEN: Gruppe[] = [
   { id: "sprachen", symbol: "chats-circle", hell: "#c5e1ec", kraft: "#013a4b", themen: ["deutsch", "englisch", "spanisch", "italienisch", "franzoesisch", "sprachen"], de: "Sprachen", en: "Languages", es: "Idiomas" },
-  { id: "bewegung", symbol: "sneaker-move", hell: "#83c6cf", kraft: "#410423", themen: ["entspannung", "fitness", "gesundheit"], de: "Bewegung", en: "Fitness", es: "Bienestar" },
+  { id: "bewegung", symbol: "person-simple-tai-chi", hell: "#83c6cf", kraft: "#410423", themen: ["entspannung", "fitness", "gesundheit"], de: "Bewegung", en: "Fitness", es: "En forma" },
   { id: "kochen", symbol: "cooking-pot", hell: "#edc78f", kraft: "#410423", themen: ["kochen"], de: "Kochen", en: "Cooking", es: "Cocina" },
   { id: "kreativ", symbol: "palette", hell: "#fab9db", kraft: "#7f0946", themen: ["malen", "keramik", "naehen", "handwerk", "foto"], de: "Kreativ", en: "Creative", es: "Creatividad" },
   { id: "buehne", symbol: "guitar", hell: "#7f0946", kraft: "#fab9db", themen: ["musik", "tanz", "theater"], de: "Musik und Tanz", en: "Music and dance", es: "Música y baile" },
@@ -16,7 +16,7 @@ export const GRUPPEN: Gruppe[] = [
   { id: "wissen", symbol: "globe-hemisphere-west", hell: "#cec3bd", kraft: "#410423", themen: ["gesellschaft", "kultur", "schreiben"], de: "Wissen und Kultur", en: "Ideas and culture", es: "Saber y cultura" },
 ];
 const SYMBOL: Record<string, Gross> = {
-  entspannung: "flower-lotus", fitness: "sneaker-move", gesundheit: "heartbeat", kochen: "cooking-pot", malen: "palette", keramik: "vase", naehen: "needle", handwerk: "hammer", foto: "camera", musik: "guitar", tanz: "disco-ball", theater: "mask-happy",
+  entspannung: "flower-lotus", fitness: "hantel", gesundheit: "heartbeat", kochen: "cooking-pot", malen: "palette", keramik: "vase", naehen: "needle", handwerk: "hammer", foto: "camera", musik: "guitar", tanz: "disco-ball", theater: "mask-happy",
   digital: "laptop", beruf: "briefcase", grundbildung: "book-open-text", gesellschaft: "globe-hemisphere-west", kultur: "ticket", schreiben: "pen-nib", sprachen: "chats-circle",
 };
 export const themenVon = (g: Gruppe) => g.themen.map((id) => THEMEN.findIndex((t) => t.id === id));

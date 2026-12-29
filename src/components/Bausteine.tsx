@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { ohneAnhang } from "../lib/adresse";
 import { ALT_AB_TAGEN, type Zustand } from "../lib/daten";
@@ -45,9 +45,9 @@ export const Reihe = ({ n, ab = 0, klasse = "" }: { n: number; ab?: number; klas
 
 /** Wer schon dabei ist und welche Plätze bis zum Start frei sind. Die Köpfe sind gezeichnet, nicht echt. */
 export function Runde({ k, gross }: { k: Kurs; gross?: boolean }) {
-  const { t } = useI18n(), { koepfe, mehr, offen, rest } = runde(k, gross ? 9 : k.fehlt > 1 ? 6 : 7), ab = Number(k.id) % KOEPFE || 0;
+  const { t } = useI18n(), { koepfe, mehr, offen, rest } = runde(k, gross ? 12 : 10), ab = Number(k.id) % KOEPFE || 0;
   return (
-    <span className={gross ? "runde gross" : "runde"} aria-hidden="true">
+    <span className={gross ? "runde sitze gross" : "runde sitze"} style={{ "--n": koepfe + (mehr ? 1 : 0) + offen } as CSSProperties} aria-hidden="true">
       {Array.from({ length: koepfe }, (_, i) => <Kopf key={i} i={ab + i} />)}
       {mehr > 0 && <span className="mehr-koepfe">+{mehr}</span>}
       {Array.from({ length: offen }, (_, i) => <span key={i} className="offen">{!i ? t.lage.du : i === offen - 1 && rest ? `+${rest}` : ""}</span>)}
@@ -81,9 +81,9 @@ export function KursListe({ kurse, heute, stand, zusatz }: { kurse: Kurs[]; heut
               <p>{ortKurz(k, i)}, {k.preis ? i.euro(k.preis) : t.kurs.kostenlos}{zusatz?.(k)}</p>
             </div>
             <div className="karte-lage">
+              <strong className="motto">{motto(k, i)}</strong>
               {!k.voll && <Runde k={k} />}
-              <div><strong className="motto">{motto(k, i)}</strong>
-                <p>{art === "fehlt" ? <><span>{t.lage.von(k.angemeldet, k.min)}</span><Frist k={k} heute={heute} /></> : !k.voll && <span>{t.lage.frei(k.frei)}</span>}</p></div>
+              <p>{art === "fehlt" ? <><span>{t.lage.von(k.angemeldet, k.min)}</span><Frist k={k} heute={heute} /></> : !k.voll && <span>{t.lage.frei(k.frei)}</span>}</p>
               {!k.voll && <KarteTeilen k={k} stand={stand} />}
             </div>
           </li>
@@ -105,8 +105,8 @@ export function PlakatListe({ kurse, heute, stand }: { kurse: Kurs[]; heute: str
             <div className="plakat-kopf"><Kachel m={m} gross /><Frist k={k} heute={heute} /></div>
             <h3><Link to="/{-$lang}/kurs/$id" params={{ lang: i.lang, id: k.id }} lang="de">{schoen(k.name)}</Link></h3>
             <p>{wannText(k, i)}<br />{ortKurz(k, i)}, {k.preis ? i.euro(k.preis) : t.kurs.kostenlos}</p>
-            <div className="plakat-ziel"><Runde k={k} /><p>{t.lage.von(k.angemeldet, k.min)}</p></div>
-            <div className="plakat-fuss"><strong className="motto">{motto(k, i)}</strong><KarteTeilen k={k} stand={stand} /></div>
+            <div className="plakat-ziel"><strong className="motto">{motto(k, i)}</strong><Runde k={k} /></div>
+            <div className="plakat-fuss"><p>{t.lage.von(k.angemeldet, k.min)}</p><KarteTeilen k={k} stand={stand} /></div>
           </li>
         );
       })}

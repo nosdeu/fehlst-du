@@ -51,7 +51,7 @@ export async function zeichneBild(o: BildAngaben, format: Format = "beitrag"): P
   }
   text(o.zielText, L, zy + 108, `700 40px ${TEXT}`);
   if (o.frist) { x.textAlign = "right"; x.font = `700 40px ${TEXT}`; const platz = innen - x.measureText(o.zielText).width - 30; let f = 34; do x.font = `500 ${f}px ${TEXT}`; while (x.measureText(o.frist).width > platz && (f -= 1) > 22); text(o.frist, L + innen, zy + 107, x.font, TINTE2); x.textAlign = "left"; }
-  let mg = 50; do x.font = `600 ${mg}px ${TITEL}`; while (x.measureText(o.motto).width > innen - 90 && (mg -= 2) > 28);
+  let mg = 50; do x.font = `600 ${mg}px ${TITEL}`; while (x.measureText(o.motto).width > innen - 90 && (mg -= 2) > 22);
   kasten(L, ky0 + kh - 172, x.measureText(o.motto).width + 90, 112, 56, BEERE); text(o.motto, L + 45, ky0 + kh - 172 + 56 + mg * 0.36, `600 ${mg}px ${TITEL}`, "#f6f3ec");
 
   // Unten: Adresse und Datenstand

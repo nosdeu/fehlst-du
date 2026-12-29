@@ -1,5 +1,4 @@
 /** Deutsch ist die Ausgangssprache. en.ts und es.ts müssen dieselben Schlüssel haben (prüft TypeScript). */
-const leute = (n: number) => (n === 1 ? "1 Person" : `${n} Leute`);
 
 export const de = {
   sprache: "Deutsch",
@@ -47,10 +46,9 @@ export const de = {
     mehr: "Mehr Kurse zeigen", online: "Online", teilen: "Diese Liste teilen",
   },
   lage: {
-    motto: (n: number) => (n === 1 ? "Mit dir klappt’s!" : n === 2 ? "Zu zweit klappt’s!" : n === 3 ? "Zu dritt klappt’s!" : `Noch ${n} bis zum Start`), von: (a: number, min: number) => `${a} von ${min} dabei`,
-    fehlt: (n: number) => `${n <= 3 ? "Nur noch" : "Noch"} ${n} bis zum Start`,
+    motto: (n: number) => (n === 1 ? "Es fehlt 1 Person, damit der Kurs stattfindet" : `Es fehlen ${n} Leute, damit der Kurs stattfindet`), von: (a: number, min: number) => (a === 0 ? `Noch keine Anmeldung, nötig sind ${min}` : `${a} von ${min} angemeldet`),
     dabei: (n: number) => (n === 0 ? "Du wärst die erste Person" : n === 1 ? "1 Person ist schon dabei" : `${n} sind schon dabei`),
-    steht: "Genug Leute dabei", voll: "Ausgebucht", ohneMin: "Plätze frei", kurz: (n: number) => `${n <= 3 ? "Nur noch" : "Noch"} ${n} nötig`, du: "du?",
+    steht: "Genug Leute dabei", voll: "Ausgebucht", ohneMin: "Plätze frei", du: "du?",
     frei: (n: number) => (n === 1 ? "Noch 1 Platz frei" : `Noch ${n} Plätze frei`),
     tage: (n: number) => (n === 1 ? "Noch 1 Tag Zeit" : `Noch ${n} Tage Zeit`), startet: (n: number) => (n <= 1 ? "Startet morgen" : `Startet in ${n} Tagen`),
   },
@@ -72,7 +70,7 @@ export const de = {
   },
   teilen: {
     titel: "Wer kommt mit?", satz: "Schick den Kurs in die Familiengruppe, an die Nachbarin oder den Kollegen.",
-    text: (o: { dabei: number; min: number; fehlt: number; kurs: string; wann: string; frist: string; stand: string }) => `Kommst du mit? „${o.kurs}“, ${o.wann}. ${o.fehlt ? `${o.dabei} von ${o.min} sind schon dabei, ${o.fehlt <= 3 ? "nur noch" : "noch"} ${leute(o.fehlt)} bis zum Start!${o.frist ? ` Entschieden wird um den ${o.frist}.` : ""}` : "Es gibt noch Plätze!"} (Stand ${o.stand})`,
+    text: (o: { dabei: number; min: number; fehlt: number; kurs: string; wann: string; frist: string; stand: string }) => `Kommst du mit? „${o.kurs}“, ${o.wann}. ${o.fehlt ? `${o.fehlt === 1 ? "Es fehlt nur noch 1 Person" : `Es fehlen noch ${o.fehlt} Leute`}, damit er stattfindet (${o.dabei} von ${o.min} sind angemeldet).${o.frist ? ` Entschieden wird um den ${o.frist}.` : ""}` : "Es gibt noch Plätze!"} (Stand ${o.stand})`,
     senden: "Teilen", kopieren: "Text kopieren", kopiert: "Kopiert!", mail: "E-Mail", bild: "Bild speichern", story: "Bild für die Story", entscheidung: (d: string) => `Entscheidung um den ${d}`, bildAlt: "Vorschau des Bildes zum Teilen", zettel: "Aushang drucken", betreff: (k: string) => `Kommst du mit? ${k}`,
   },
   anmeldung: {
